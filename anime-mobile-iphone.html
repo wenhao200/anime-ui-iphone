@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>暖屿 · 二次元社区 — iPhone 移动端设计</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  background:#1a1a1a;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== COLOR TOKENS ===== */
+:root{
+  --cr-50: oklch(97% 0.015 35); --cr-100: oklch(92% 0.035 35);
+  --cr-200: oklch(84% 0.065 35); --cr-300: oklch(76% 0.095 35);
+  --cr-400: oklch(70% 0.12 35);  --cr-500: oklch(63% 0.14 35);
+  --cr-600: oklch(55% 0.145 35);
+  --lv-50: oklch(96% 0.025 300); --lv-200: oklch(82% 0.07 300);
+  --lv-400: oklch(68% 0.105 300); --lv-500: oklch(62% 0.11 300);
+  --am-50: oklch(96% 0.025 75);  --am-400: oklch(70% 0.13 75);
+  --sg-400: oklch(72% 0.075 140);
+  --n-50: oklch(98% 0.008 60);  --n-100: oklch(95% 0.01 60);
+  --n-200: oklch(90% 0.012 60); --n-300: oklch(82% 0.014 60);
+  --n-400: oklch(72% 0.016 60); --n-500: oklch(60% 0.018 60);
+  --n-600: oklch(48% 0.02 60);  --n-700: oklch(38% 0.022 60);
+  --n-800: oklch(28% 0.024 60); --n-900: oklch(18% 0.022 60);
+  --cr-primary: var(--cr-400); --cr-primary-hover: var(--cr-500);
+  --cr-primary-light: var(--cr-100); --cr-primary-bg: var(--cr-50);
+  --cr-accent: var(--am-400); --cr-success: var(--sg-400);
+  --surface-base: var(--n-50); --surface-raised: oklch(99% 0.005 60);
+  --surface-hover: var(--n-100);
+  --text-primary: var(--n-900); --text-secondary: var(--n-600);
+  --text-tertiary: var(--n-400); --text-on-primary: #fff;
+  --border-light: var(--n-100); --border-default: var(--n-200);
+  --font-display: 'Kiwi Maru','Noto Sans SC',serif;
+  --font-body: 'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; --radius-round: 9999px;
+  --shadow-sm:0 1px 3px oklch(0% 0 0/0.04); --shadow-md:0 4px 12px oklch(0% 0 0/0.05);
+  --shadow-lg:0 10px 30px oklch(0% 0 0/0.07); --shadow-warm:0 4px 20px oklch(60% 0.12 35/0.15);
+  --transition-fast:200ms cubic-bezier(0.25,0.1,0.25,1);
+  --transition-base:350ms cubic-bezier(0.25,0.1,0.25,1);
+  --transition-spring:500ms cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ===== PAGE HEADER ===== */
+.page-header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:16px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,#1a1a1a 60%,transparent);
+}
+.page-header h1{color:#fff;font-size:13px;font-weight:600;letter-spacing:0.3px;opacity:0.5}
+.page-header .controls{display:flex;gap:8px;align-items:center}
+.control-btn{
+  width:34px;height:34px;border-radius:50%;
+  background:oklch(100% 0 0/0.08);border:none;
+  color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:background var(--transition-fast);
+}
+.control-btn:hover{background:oklch(100% 0 0/0.18)}
+
+/* ===== IPHONE FRAME 393×852 ===== */
+.phone-wrapper{position:relative;width:393px;height:852px;flex-shrink:0}
+.phone-frame{
+  position:absolute;inset:0;
+  border-radius:55px;
+  background:linear-gradient(145deg,#3a3a3a,#1c1c1c);
+  padding:18px;
+  box-shadow:0 0 0 2px #2a2a2a,0 30px 80px oklch(0% 0 0/0.5),inset 0 0 0 1px oklch(100% 0 0/0.06);
+  z-index:2;
+}
+.phone-screen{width:100%;height:100%;border-radius:38px;overflow:hidden;background:var(--surface-base);position:relative}
+.dynamic-island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#111;border-radius:20px;z-index:50}
+.status-bar{
+  position:relative;z-index:40;
+  padding:14px 28px 8px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-weight:600;color:var(--text-primary);letter-spacing:0.3px;
+}
+
+/* ===== APP SHELL ===== */
+.app-shell{height:100%;display:flex;flex-direction:column;position:relative}
+.app-content{flex:1;overflow-y:auto;overflow-x:hidden;padding-top:44px;cursor:grab;user-select:none;-webkit-user-select:none}
+.app-content.grabbing{cursor:grabbing}
+.app-content::-webkit-scrollbar{width:2px}
+.app-content::-webkit-scrollbar-thumb{background:var(--n-300);border-radius:2px;opacity:0.5}
+
+/* ===== GLOBAL TRANSITIONS ===== */
+.page-view{display:none;animation:pageIn 0.35s cubic-bezier(0.25,0.1,0.25,1)}
+.page-view.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-view.slide-out{animation:pageOut 0.3s cubic-bezier(0.25,0.1,0.25,1)}
+@keyframes pageOut{from{opacity:1}to{opacity:0;transform:translateX(40px)}}
+
+/* ===== SEARCH OVERLAY ===== */
+.search-overlay{display:none;position:absolute;inset:0;z-index:45;background:var(--surface-base);flex-direction:column}
+.search-overlay.show{display:flex}
+.search-overlay-header{display:flex;align-items:center;gap:12px;padding:52px 20px 12px}
+.search-overlay-header .back-btn{
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:var(--surface-hover);color:var(--text-secondary);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all var(--transition-fast);flex-shrink:0;font-size:18px;
+}
+.search-overlay-header .back-btn:hover{background:var(--cr-primary-bg);color:var(--cr-primary)}
+.search-input-wrap{
+  flex:1;position:relative;display:flex;align-items:center;
+  background:var(--surface-hover);border-radius:var(--radius-round);
+  border:1px solid var(--border-light);
+  transition:all var(--transition-fast);
+}
+.search-input-wrap:focus-within{border-color:var(--cr-300);background:var(--surface-raised);box-shadow:0 0 0 3px var(--cr-100)}
+.search-input-wrap .icon{position:absolute;left:14px;color:var(--text-tertiary);pointer-events:none}
+.search-input-wrap input{
+  flex:1;height:40px;padding:0 14px 0 40px;
+  border:none;background:transparent;
+  font-family:var(--font-body);font-size:15px;color:var(--text-primary);
+  outline:none;
+}
+.search-input-wrap input::placeholder{color:var(--text-tertiary)}
+.search-cancel{
+  padding:8px 4px 8px 0;font-size:14px;color:var(--cr-primary);
+  background:none;border:none;cursor:pointer;font-weight:500;
+  font-family:var(--font-body);white-space:nowrap;
+}
+.search-suggestions{padding:12px 20px;flex:1;overflow-y:auto}
+.search-section-label{font-size:12px;font-weight:600;color:var(--text-tertiary);margin:12px 0 8px;text-transform:uppercase;letter-spacing:0.5px}
+.search-tags{display:flex;flex-wrap:wrap;gap:8px}
+.search-tag{
+  padding:6px 14px;border-radius:var(--radius-round);
+  background:var(--surface-hover);border:1px solid var(--border-light);
+  font-size:13px;color:var(--text-secondary);cursor:pointer;
+  transition:all var(--transition-fast);font-family:var(--font-body);
+}
+.search-tag:hover{background:var(--cr-primary-bg);border-color:var(--cr-200);color:var(--cr-500)}
+.search-recent{list-style:none;padding:0}
+.search-recent li{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--border-light);
+  font-size:14px;color:var(--text-secondary);cursor:pointer;
+}
+.search-recent li:active{opacity:0.6}
+.search-recent li .del{color:var(--text-tertiary);font-size:12px;background:none;border:none;cursor:pointer}
+
+/* ===== HOME ===== */
+.home-header{
+  padding:8px 20px 0;display:flex;align-items:center;justify-content:space-between;
+}
+.home-logo{font-family:var(--font-display);font-size:20px;font-weight:500;color:var(--cr-primary)}
+.home-header-right{display:flex;gap:4px}
+.icon-btn{
+  width:40px;height:40px;border-radius:var(--radius-round);
+  border:none;background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-secondary);cursor:pointer;
+  transition:all var(--transition-fast);
+}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:hover{background:var(--surface-hover);color:var(--cr-primary)}
+
+/* ===== SEARCH BAR (homepage) ===== */
+.search-bar-home{
+  margin:8px 20px 10px;position:relative;cursor:pointer;
+}
+.search-bar-home input{
+  width:100%;height:42px;padding:0 16px 0 40px;
+  border:none;border-radius:var(--radius-round);
+  background:var(--surface-hover);
+  font-family:var(--font-body);font-size:14px;color:var(--text-primary);
+  cursor:pointer;pointer-events:none;
+}
+.search-bar-home .icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--text-tertiary);pointer-events:none;
+}
+
+/* ===== CATEGORY TABS ===== */
+.cat-tabs-wrap{position:relative;margin-bottom:2px}
+.cat-tabs{
+  display:flex;gap:6px;padding:0 20px 8px;overflow-x:auto;
+  scrollbar-width:none;-ms-overflow-style:none;white-space:nowrap;
+}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{
+  padding:6px 16px;border-radius:var(--radius-round);
+  border:none;font-family:var(--font-body);
+  font-size:13px;font-weight:500;cursor:pointer;flex-shrink:0;
+  transition:all var(--transition-fast);position:relative;
+}
+.cat-tab.active{background:var(--cr-primary);color:var(--text-on-primary);box-shadow:var(--shadow-warm)}
+.cat-tab:not(.active){background:var(--surface-raised);color:var(--text-secondary);border:1px solid var(--border-light)}
+.cat-tab:not(.active):hover{background:var(--surface-hover);border-color:var(--border-strong)}
+
+/* ===== FEED ===== */
+.feed{padding:0 20px 12px;display:flex;flex-direction:column;gap:14px}
+
+/* ===== CARD ===== */
+.m-card{
+  background:var(--surface-raised);border-radius:var(--radius-lg);
+  border:1px solid var(--border-light);overflow:hidden;
+  cursor:pointer;transition:all var(--transition-base);
+  -webkit-tap-highlight-color:transparent;
+}
+.m-card:active{transform:scale(0.98)}
+.m-card-cover{aspect-ratio:16/9;position:relative;overflow:hidden;background:var(--n-200)}
+.m-card-cover .bg{
+  width:100%;height:100%;
+  display:flex;align-items:flex-end;padding:14px;
+  position:relative;
+}
+.m-card-tag{
+  position:absolute;top:10px;left:10px;
+  padding:3px 10px;border-radius:var(--radius-round);
+  font-size:11px;font-weight:500;
+  background:oklch(0% 0 0/0.5);color:#fff;backdrop-filter:blur(6px);
+  z-index:2;
+}
+.m-card-body{padding:12px 14px 14px}
+.m-card-title{
+  font-family:var(--font-display);font-size:14px;font-weight:500;
+  color:var(--text-primary);line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px;
+}
+.m-card-desc{
+  font-size:12px;color:var(--text-secondary);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px;
+}
+.m-card-footer{display:flex;align-items:center;justify-content:space-between}
+.m-card-author{display:flex;align-items:center;gap:6px}
+.m-card-av{width:24px;height:24px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.m-card-av .init{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.m-card-name{font-size:12px;color:var(--text-secondary)}
+.m-card-actions{display:flex;gap:8px}
+.m-card-act{
+  display:flex;align-items:center;gap:3px;font-size:11px;color:var(--text-tertiary);
+  background:none;border:none;padding:2px;cursor:pointer;
+  transition:color var(--transition-fast);font-family:var(--font-body);
+}
+.m-card-act svg{width:14px;height:14px}
+.m-card-act:hover{color:var(--cr-primary)}
+.m-card-act.liked{color:var(--cr-primary)}
+
+/* ===== SKELETON LOADING ===== */
+.skel-card{
+  background:var(--surface-raised);border-radius:var(--radius-lg);
+  border:1px solid var(--border-light);overflow:hidden;
+}
+.skel-cover{aspect-ratio:16/9;background:linear-gradient(90deg,var(--n-100) 25%,var(--n-50) 50%,var(--n-100) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+.skel-body{padding:12px 14px 14px}
+.skel-line{height:12px;background:var(--n-100);border-radius:6px;margin-bottom:8px}
+.skel-line:first-child{width:85%}
+.skel-line:nth-child(2){width:60%}
+.skel-line:nth-child(3){width:40%}
+@keyframes shimmer{0%{background-position:200% 0}to{background-position:-200% 0}}
+
+/* ===== PULL TO REFRESH ===== */
+.ptr-indicator{
+  display:none;align-items:center;justify-content:center;
+  padding:8px 0;font-size:13px;color:var(--text-tertiary);
+  transition:opacity var(--transition-base);
+}
+.ptr-indicator.show{display:flex}
+.ptr-indicator .spinner{
+  width:18px;height:18px;border:2px solid var(--cr-200);
+  border-top-color:var(--cr-primary);border-radius:50%;
+  margin-right:8px;animation:ptrSpin 0.8s linear infinite;
+}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+
+/* ===== DETAIL ===== */
+.detail-page{position:absolute;inset:44px 0 0;z-index:10;background:var(--surface-base);display:none;flex-direction:column}
+.detail-page.show{display:flex;animation:detailSlideIn 0.35s cubic-bezier(0.25,0.1,0.25,1)}
+.detail-page.slide-out{animation:detailSlideOut 0.28s cubic-bezier(0.25,0.1,0.25,1)}
+@keyframes detailSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes detailSlideOut{from{transform:translateX(0)}to{transform:translateX(100%)}}
+.detail-hero{position:relative;aspect-ratio:16/10;flex-shrink:0}
+.detail-hero .grad{position:absolute;inset:0;background:linear-gradient(0deg,oklch(0% 0 0/0.5),transparent 60%);z-index:1}
+.detail-hero-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 20px}
+.detail-back{
+  position:absolute;top:12px;left:16px;z-index:5;
+  width:38px;height:38px;border-radius:50%;
+  background:oklch(0% 0 0/0.3);border:none;color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  backdrop-filter:blur(6px);transition:background var(--transition-fast);
+}
+.detail-back:hover{background:oklch(0% 0 0/0.5)}
+.detail-hero-tags{display:flex;gap:6px;margin-bottom:8px}
+.detail-hero-tags .tag{padding:3px 10px;border-radius:var(--radius-round);font-size:11px;font-weight:500;background:oklch(0% 0 0/0.45);color:#fff;backdrop-filter:blur(6px)}
+.detail-hero-title{font-family:var(--font-display);font-size:18px;font-weight:500;color:#fff;line-height:1.4;text-shadow:0 1px 4px oklch(0% 0 0/0.3)}
+.detail-body{flex:1;overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+.detail-body .author-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:14px;border-bottom:1px solid var(--border-light);margin-bottom:14px;
+}
+.detail-body .author-row .left{display:flex;align-items:center;gap:10px}
+.detail-body .author-row .name{font-size:14px;font-weight:600;color:var(--text-primary)}
+.detail-body .author-row .time{font-size:12px;color:var(--text-tertiary)}
+.detail-body .text{font-size:14px;color:var(--text-secondary);line-height:1.8}
+.detail-body .text p{margin-bottom:12px}
+.detail-body .text blockquote{
+  margin:14px 0;padding:14px 18px;border-left:3px solid var(--cr-300);
+  background:var(--cr-primary-bg);border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  font-style:italic;color:var(--text-secondary);font-size:13px;
+}
+.detail-body .action-row{
+  display:flex;gap:4px;padding:14px 0 4px;
+  border-top:1px solid var(--border-light);margin-top:14px;
+}
+.detail-body .action-row button{
+  flex:1;padding:10px;border-radius:var(--radius-md);
+  border:none;background:var(--surface-hover);color:var(--text-secondary);
+  font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-body);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all var(--transition-fast);
+}
+.detail-body .action-row button:hover{background:var(--cr-primary-bg);color:var(--cr-500)}
+.detail-body .action-row button.liked{color:var(--cr-primary);background:var(--cr-primary-bg)}
+.detail-body .action-row button svg{width:16px;height:16px}
+.detail-comments{padding-top:16px}
+.detail-comments h4{font-family:var(--font-display);font-size:14px;font-weight:500;margin-bottom:12px;color:var(--text-primary)}
+.detail-comments .comment{display:flex;gap:10px;padding:10px 0}
+.detail-comments .comment+.comment{border-top:1px solid var(--border-light)}
+.detail-comments .comment-c{flex:1;min-width:0}
+.detail-comments .comment-c .hdr{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.detail-comments .comment-c .hdr .a{font-size:12px;font-weight:600;color:var(--text-primary)}
+.detail-comments .comment-c .hdr .t{font-size:11px;color:var(--text-tertiary)}
+.detail-comments .comment-c .txt{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.detail-comments .comment-c .acts{display:flex;gap:12px;margin-top:4px}
+.detail-comments .comment-c .acts span{font-size:11px;color:var(--text-tertiary);cursor:pointer}
+.detail-comments .comment-c .acts span:hover{color:var(--cr-primary)}
+
+/* ===== DISCOVER SECTION ===== */
+.section-label{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:10px;margin-top:6px}
+.section-label h3{font-family:var(--font-display);font-size:16px;font-weight:500;color:var(--text-primary)}
+.section-label a{font-size:12px;color:var(--cr-primary);text-decoration:none}
+.h-scroll{display:flex;gap:10px;padding:0 20px 14px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.h-scroll::-webkit-scrollbar{display:none}
+.h-card{
+  flex-shrink:0;width:170px;background:var(--surface-raised);border-radius:var(--radius-md);
+  border:1px solid var(--border-light);overflow:hidden;cursor:pointer;transition:all var(--transition-base);
+}
+.h-card:active{transform:scale(0.97)}
+.h-card-cover{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative}
+.h-card-htag{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:var(--radius-round);font-size:10px;font-weight:500;background:oklch(0% 0 0/0.4);color:#fff;backdrop-filter:blur(4px)}
+.h-card-body{padding:8px 10px 10px}
+.h-card-body h4{font-size:12px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-card-body p{font-size:10px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== PROFILE ===== */
+.profile-top{padding:12px 20px 0;display:flex;gap:14px;align-items:center}
+.profile-av{width:68px;height:68px;border-radius:50%;overflow:hidden;position:relative;flex-shrink:0}
+.profile-av .init{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
+.profile-av .badge{position:absolute;bottom:1px;right:1px;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--surface-raised);background:var(--cr-success)}
+.profile-info{flex:1}
+.profile-info .name{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--text-primary)}
+.profile-info .name .at{font-size:12px;font-weight:400;color:var(--text-tertiary);margin-left:4px}
+.profile-info .bio{font-size:12px;color:var(--text-secondary);margin:4px 0 8px;line-height:1.5}
+.profile-btns{display:flex;gap:6px}
+.profile-btns button{
+  padding:6px 16px;border-radius:var(--radius-round);
+  font-size:12px;font-weight:600;font-family:var(--font-body);
+  cursor:pointer;transition:all var(--transition-fast);
+}
+.profile-btns .follow{background:var(--cr-primary);color:var(--text-on-primary);border:none;box-shadow:var(--shadow-warm)}
+.profile-btns .follow:hover{background:var(--cr-primary-hover)}
+.profile-btns .msg{background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default)}
+.profile-btns .msg:hover{background:var(--surface-hover)}
+.profile-stats{display:flex;margin:12px 20px 0;padding:12px 0;border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light)}
+.profile-stat{flex:1;text-align:center}
+.profile-stat .num{font-family:var(--font-display);font-size:16px;font-weight:500;color:var(--text-primary)}
+.profile-stat .lbl{font-size:11px;color:var(--text-tertiary);margin-top:2px}
+.profile-tabs{display:flex;margin:0 20px;gap:0}
+.profile-tab{flex:1;padding:10px 0;text-align:center;font-size:13px;font-weight:500;color:var(--text-secondary);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all var(--transition-fast);font-family:var(--font-body)}
+.profile-tab.active{color:var(--cr-primary);border-bottom-color:var(--cr-primary)}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 20px 20px}
+.profile-grid .m-card-cover{aspect-ratio:1/1}
+.profile-grid .m-card-body{padding:8px 10px 10px}
+.profile-grid .m-card-title{font-size:12px}
+
+/* ===== SWIPE HINT (detail page) ===== */
+.swipe-hint{
+  position:absolute;top:50%;left:-8px;transform:translateY(-50%);
+  width:4px;height:40px;border-radius:2px;
+  background:var(--cr-200);opacity:0;z-index:20;
+  pointer-events:none;transition:opacity 0.3s;
+}
+.swipe-hint.show{opacity:1}
+
+/* ===== BOTTOM TAB BAR ===== */
+.tab-bar{
+  display:flex;align-items:center;justify-content:space-around;
+  padding:4px 8px 2px;
+  background:oklch(99% 0.008 60/0.92);
+  backdrop-filter:blur(20px) saturate(1.3);
+  border-top:1px solid var(--border-light);
+  position:relative;z-index:30;flex-shrink:0;
+}
+.tab-btn{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:4px 6px;border:none;background:none;
+  font-size:10px;color:var(--text-tertiary);
+  cursor:pointer;transition:all var(--transition-fast);
+  font-family:var(--font-body);flex:1;position:relative;
+}
+.tab-btn svg{width:24px;height:24px;transition:all var(--transition-fast)}
+.tab-btn span{transition:color var(--transition-fast)}
+.tab-btn.active{color:var(--cr-primary)}
+.tab-btn.active svg{color:var(--cr-primary);filter:drop-shadow(0 1px 3px var(--cr-200))}
+.tab-btn .badge{
+  position:absolute;top:0;right:50%;margin-right:-16px;
+  min-width:16px;height:16px;border-radius:8px;
+  background:var(--cr-error);color:#fff;font-size:10px;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 4px;font-weight:600;
+}
+.tab-center{
+  position:relative;top:-12px;
+  width:50px;height:50px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cr-300),var(--cr-500));
+  border:none;color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-warm);cursor:pointer;
+  transition:all var(--transition-spring);flex-shrink:0;margin:0 2px;
+}
+.tab-center svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.5;fill:none}
+.tab-center:active{transform:scale(0.9)}
+.tab-center .pulse-ring{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid var(--cr-200);animation:pulse 2s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes pulse{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:0;transform:scale(1.1)}}
+
+/* ===== HOME INDICATOR ===== */
+.home-indicator{
+  display:flex;justify-content:center;align-items:center;
+  padding:6px 0 4px;flex-shrink:0;background:transparent;
+}
+.home-indicator .pill{width:134px;height:5px;border-radius:3px;background:var(--n-300);opacity:0.6}
+
+/* ===== SHEET ===== */
+.sheet-overlay{display:none;position:absolute;inset:0;z-index:60;background:oklch(0% 0 0/0.3);animation:fadeIn 0.2s ease}
+.sheet-overlay.show{display:block}
+.sheet{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--surface-raised);
+  border-radius:var(--radius-xl) var(--radius-xl) 0 0;
+  padding:16px 20px 28px;
+  animation:slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  max-height:65%;overflow-y:auto;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet .handle{width:40px;height:4px;background:var(--n-300);border-radius:2px;margin:0 auto 12px}
+.sheet h3{font-family:var(--font-display);font-size:16px;font-weight:500;color:var(--text-primary);text-align:center;margin-bottom:14px}
+.sheet input,.sheet textarea{
+  width:100%;padding:12px 14px;border:1px solid var(--border-default);
+  border-radius:var(--radius-md);font-size:14px;
+  font-family:var(--font-body);color:var(--text-primary);
+  background:var(--surface-base);margin-bottom:10px;transition:border-color var(--transition-fast);
+}
+.sheet input:focus,.sheet textarea:focus{outline:none;border-color:var(--cr-300)}
+.sheet button[type=submit]{
+  width:100%;padding:13px;border:none;border-radius:var(--radius-round);
+  background:var(--cr-primary);color:var(--text-on-primary);
+  font-size:15px;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:all var(--transition-fast);
+}
+.sheet button[type=submit]:active{transform:scale(0.98)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:480px){
+  body{padding:8px}
+  .phone-wrapper{width:100%;height:auto;aspect-ratio:393/852;max-height:92vh}
+  .phone-frame{padding:10px;border-radius:36px}
+  .phone-screen{border-radius:28px}
+  .dynamic-island{width:90px;height:28px;top:7px}
+  .status-bar{padding:10px 18px 4px;font-size:11px}
+  .app-content{padding-top:36px}
+  .detail-page{inset:36px 0 0}
+  .home-logo{font-size:17px}
+  .search-bar-home{margin:6px 16px 8px}
+  .search-bar-home input{height:38px;font-size:13px}
+  .cat-tabs{padding:0 16px 6px;gap:4px}
+  .cat-tab{padding:5px 13px;font-size:12px}
+  .feed{padding:0 16px 10px;gap:10px}
+  .m-card-body{padding:10px 12px 12px}
+  .profile-top{padding:10px 16px 0;gap:10px}
+  .profile-av{width:56px;height:56px}
+  .profile-av .init{font-size:20px}
+  .profile-info .name{font-size:15px}
+  .profile-stats{margin:10px 16px 0}
+  .profile-tabs{margin:0 16px}
+  .profile-grid{padding:10px 16px 16px;gap:6px}
+  .tab-btn svg{width:22px;height:22px}
+  .tab-center{width:46px;height:46px;top:-10px}
+  .home-indicator .pill{width:120px}
+}
+</style>
+</head>
+<body>
+
+<!-- Page header -->
+<div class="page-header">
+  <h1>暖屿 · 二次元社区 — iPhone 移动端设计</h1>
+  <div class="controls">
+    <button class="control-btn" onclick="navigate.home()" title="首页" style="font-size:12px">🏠</button>
+    <button class="control-btn" onclick="navigate.discover()" title="发现" style="font-size:12px">🔍</button>
+    <button class="control-btn" onclick="navigate.profile()" title="个人" style="font-size:12px">👤</button>
+  </div>
+</div>
+
+<!-- ===== IPHONE 15 PRO ===== -->
+<div class="phone-wrapper">
+<div class="phone-frame">
+<div class="phone-screen">
+
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span id="statusTime">9:41</span>
+    <div class="right">
+      <svg viewBox="0 0 18 16" width="16" height="14"><rect x="1" y="12" width="3" height="3" rx="0.5" fill="currentColor"/><rect x="5" y="10" width="3" height="5" rx="0.5" fill="currentColor"/><rect x="9" y="8.5" width="3" height="6.5" rx="0.5" fill="currentColor" opacity="0.6"/><rect x="13" y="6" width="3" height="9" rx="0.5" fill="currentColor" opacity="0.4"/></svg>
+      <svg viewBox="0 0 28 14" width="26" height="13"><rect x="0" y="0" width="22" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="2" width="18" height="10" rx="2" fill="currentColor"/><rect x="24" y="4" width="3" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div class="app-shell">
+    <div class="app-content" id="appContent">
+
+      <!-- ====== SEARCH OVERLAY ====== -->
+      <div class="search-overlay" id="searchOverlay">
+        <div class="search-overlay-header">
+          <button class="back-btn" onclick="closeSearch()">←</button>
+          <div class="search-input-wrap">
+            <span class="icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></span>
+            <input type="text" id="searchInput" placeholder="搜索番剧、角色、话题……" autocomplete="off">
+            <button class="search-cancel" onclick="closeSearch()">取消</button>
+          </div>
+        </div>
+        <div class="search-suggestions">
+          <div class="search-section-label">🔥 热门搜索</div>
+          <div class="search-tags" style="margin-bottom:16px">
+            <span class="search-tag"># 咒术回战</span>
+            <span class="search-tag"># 原神</span>
+            <span class="search-tag"># 鬼灭之刃</span>
+            <span class="search-tag"># 新海诚</span>
+            <span class="search-tag"># Frieren</span>
+            <span class="search-tag"># Hololive</span>
+          </div>
+          <div class="search-section-label">🕐 最近搜索</div>
+          <ul class="search-recent">
+            <li><span>摇曳露营 第三季</span><button class="del">✕</button></li>
+            <li><span>夏日重现</span><button class="del">✕</button></li>
+            <li><span>水彩插画教程</span><button class="del">✕</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ====== PAGE: HOME ====== -->
+      <div class="page-view active" id="pageHome">
+        <div class="ptr-indicator" id="ptrIndicator">
+          <span class="spinner"></span>
+          <span id="ptrText">松开刷新</span>
+        </div>
+
+        <div class="home-header">
+          <span class="home-logo">暖屿</span>
+          <div class="home-header-right">
+            <button class="icon-btn" onclick="useToast('暂无新通知')" aria-label="通知">
+              <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h16s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search bar -->
+        <div class="search-bar-home" onclick="openSearch()">
+          <span class="icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg></span>
+          <input type="text" placeholder="搜索番剧、角色、话题……" readonly>
+        </div>
+
+        <!-- Category tabs -->
+        <div class="cat-tabs-wrap">
+          <div class="cat-tabs" id="catTabs">
+            <button class="cat-tab active" data-cat="0">为你推荐</button>
+            <button class="cat-tab" data-cat="1">关注</button>
+            <button class="cat-tab" data-cat="2">热门</button>
+            <button class="cat-tab" data-cat="3">番剧</button>
+            <button class="cat-tab" data-cat="4">插画</button>
+            <button class="cat-tab" data-cat="5">同人</button>
+            <button class="cat-tab" data-cat="6">游戏</button>
+            <button class="cat-tab" data-cat="7">漫展</button>
+          </div>
+        </div>
+
+        <!-- Feed -->
+        <div class="feed" id="feedContainer"></div>
+      </div>
+
+      <!-- ====== PAGE: DISCOVER ====== -->
+      <div class="page-view" id="pageDiscover">
+        <div class="home-header">
+          <span class="home-logo" style="font-size:17px">发现</span>
+        </div>
+
+        <div class="section-label"><h3>🔥 本周热门话题</h3><a href="#" onclick="useToast('查看全部话题')">更多 →</a></div>
+        <div class="h-scroll">
+          <div class="h-card" onclick="navigate.detail(0)">
+            <div class="h-card-cover" style="background:linear-gradient(135deg,#FDE8D6,#F5C4B0)"><span>🌸</span><span class="h-card-htag"># 热议</span></div>
+            <div class="h-card-body"><h4>2025年夏季番剧导览</h4><p>278 人参与讨论</p></div>
+          </div>
+          <div class="h-card" onclick="navigate.detail(1)">
+            <div class="h-card-cover" style="background:linear-gradient(135deg,#D4E8D0,#B0C8B0)"><span>🎨</span><span class="h-card-htag"># 热门</span></div>
+            <div class="h-card-body"><h4>AI 绘画与手绘的边界</h4><p>1.2k 人参与讨论</p></div>
+          </div>
+          <div class="h-card">
+            <div class="h-card-cover" style="background:linear-gradient(135deg,#E8D0E0,#C8B8D4)"><span>🎮</span><span class="h-card-htag"># 游戏</span></div>
+            <div class="h-card-body"><h4>2025最受期待JRPG</h4><p>654 人参与讨论</p></div>
+          </div>
+          <div class="h-card">
+            <div class="h-card-cover" style="background:linear-gradient(135deg,#C8D8E8,#A8B8D0)"><span>🎵</span><span class="h-card-htag"># 音乐</span></div>
+            <div class="h-card-body"><h4>夏季动漫音乐祭</h4><p>432 人参与讨论</p></div>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:10px"><h3>🎯 推荐圈子</h3><a href="#" onclick="useToast('查看全部圈子')">更多 →</a></div>
+        <div class="h-scroll">
+          <div class="h-card">
+            <div class="h-card-cover" style="background:linear-gradient(135deg,#FFF0E0,#FDDCB5)"><span>🍙</span></div>
+            <div class="h-card-body"><h4>日常系动画同好会</h4><p>3.2k 成员</p></div>
+          </div>
+          <div class="h-card">
+            <div class="h-card-cover" style="background:linear-gradient(135deg,#E8F0E0,#C8E0B8)"><span>✏️</span></div>
+            <div class="h-card-body"><h4>插画练习打卡</h4><p>1.8k 成员</p></div>
+          </div>
+          <div class="h-card">
+            <div class="h-card-cover" style="background:linear-gradient(135deg,#F0E0E8,#D8C0D0)"><span>🎤</span></div>
+            <div class="h-card-body"><h4>声优研究所</h4><p>2.5k 成员</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== PAGE: PROFILE ====== -->
+      <div class="page-view" id="pageProfile">
+        <div class="home-header">
+          <span class="home-logo" style="font-size:17px">个人主页</span>
+          <div class="home-header-right">
+            <button class="icon-btn" onclick="useToast('设置页面')" aria-label="设置">
+              <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="2.5"/><path d="M11 4.5V3M11 19v-1.5M6.2 6.2 5.1 5.1M16.9 16.9l-1.1-1.1M4.5 11H3M19 11h-1.5M6.2 15.8l-1.1 1.1M16.9 5.1l-1.1 1.1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-top">
+          <div class="profile-av"><div class="init" style="background:linear-gradient(135deg,#FBC4AB,#C8B8D8)">灯</div><span class="badge"></span></div>
+          <div class="profile-info">
+            <div class="name">灯里 <span class="at">@akari_chan</span></div>
+            <div class="bio">日常番爱好者 | 偶尔画画 | 声优厨 🏕️</div>
+            <div class="profile-btns">
+              <button class="follow" onclick="useToast('已关注 灯里')">关注</button>
+              <button class="msg" onclick="openSheet()">私信</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="profile-stat"><div class="num">238</div><div class="lbl">关注</div></div>
+          <div class="profile-stat"><div class="num">1.2k</div><div class="lbl">粉丝</div></div>
+          <div class="profile-stat"><div class="num">486</div><div class="lbl">获赞</div></div>
+        </div>
+
+        <div class="profile-tabs" id="profileTabs">
+          <button class="profile-tab active" data-ptab="0">动态</button>
+          <button class="profile-tab" data-ptab="1">作品</button>
+          <button class="profile-tab" data-ptab="2">收藏</button>
+        </div>
+
+        <div class="profile-grid" id="profileGrid"></div>
+      </div>
+    </div>
+
+    <!-- ===== DETAIL PAGE (overlay) ===== -->
+    <div class="detail-page" id="detailPage">
+      <div class="swipe-hint" id="swipeHint"></div>
+      <div class="detail-hero" id="detailHero" style="background:linear-gradient(135deg,#FDE8D6,#F5C4B0)">
+        <div class="grad"></div>
+        <button class="detail-back" onclick="closeDetail()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="detail-hero-content">
+          <div class="detail-hero-tags"><span class="tag"># 番剧推荐</span><span class="tag"># 治愈系</span></div>
+          <div class="detail-hero-title" id="detailTitle">「跳跃的回忆」—— 那些年让我们哭过笑过的日常系动画</div>
+        </div>
+      </div>
+      <div class="detail-body" id="detailBody">
+        <div class="author-row">
+          <div class="left">
+            <div class="m-card-av" style="width:34px;height:34px"><div class="init" style="background:linear-gradient(135deg,#F5D0C4,#C4B8D4);font-size:13px">灯</div></div>
+            <div><div class="name">灯里</div><div class="time">2025年6月8日 · 阅读 12min</div></div>
+          </div>
+        </div>
+        <div class="text" id="detailText">
+          <p>日常系动画有一种独特的魅力——它们不靠宏大叙事取胜，而是在平凡的日常中挖掘出让人会心一笑的温暖瞬间。没有什么拯救世界，没有什么惊天动地，只有放学后的便利店、夏夜的烟花、冬日清晨的第一杯热茶。</p>
+          <p>从《摇曳露营》中独自享受富士山清晨的女孩，到《夏目友人帐》里与妖怪之间淡淡的羁绊，这些作品像一杯温热的玄米茶，不急不躁，恰到好处。</p>
+          <blockquote>"重要的东西有时会迟来一步，无论是爱情还是生活。"<br>—— 《夏目友人帐》</blockquote>
+          <p>每一部好的日常番都像是给生活按下了慢放键，让我们有机会停下来，看看周围的风景。</p>
+        </div>
+        <div class="action-row">
+          <button class="liked"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M9 16.5c-.2 0-.4-.07-.55-.22C6.3 14.35 2 10.68 2 7a4.5 4.5 0 0 1 4.5-4.5c1.3 0 2.48.55 3.32 1.43l1.18 1.13L12.18 2.9A4.5 4.5 0 0 1 16 7c0 3.68-4.3 7.35-6.45 9.28-.15.15-.35.22-.55.22z"/></svg> 2.3k</button>
+          <button><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 8a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8z"/><path d="M8 13v2.5"/></svg> 分享</button>
+          <button><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 11.5a4 4 0 0 1 0-5"/><path d="M9 13a4 4 0 0 1 0-5"/><path d="M12 11.5a4 4 0 0 1 0-5"/></svg> 收藏</button>
+        </div>
+        <div class="detail-comments">
+          <h4>评论 · 156</h4>
+          <div class="comment"><div class="m-card-av" style="width:30px;height:30px"><div class="init" style="background:linear-gradient(135deg,#FFE4D6,#D4C4E8);font-size:11px">猫</div></div><div class="comment-c"><div class="hdr"><span class="a">猫屋敷</span><span class="t">3分钟前</span></div><div class="txt">每次看《夏目》都会哭，不是悲伤，而是被那种温柔击中的感觉。</div><div class="acts"><span>❤ 52</span><span>回复</span></div></div></div>
+          <div class="comment"><div class="m-card-av" style="width:30px;height:30px"><div class="init" style="background:linear-gradient(135deg,#FBC4AB,#C8B8D8);font-size:11px">柚</div></div><div class="comment-c"><div class="hdr"><span class="a">柚子茶</span><span class="t">15分钟前</span></div><div class="txt">《摇曳露营》简直是精神SPA！一个人露营的孤独感其实很治愈。</div><div class="acts"><span>❤ 38</span><span>回复</span></div></div></div>
+          <div class="comment"><div class="m-card-av" style="width:30px;height:30px"><div class="init" style="background:linear-gradient(135deg,#E8C8A8,#B8A8D8);font-size:11px">灯</div></div><div class="comment-c"><div class="hdr"><span class="a">星灯</span><span class="t">1小时前</span></div><div class="txt">平凡的生活也可以很美好。不需要拯救世界，好好过每一天就是英雄主义。</div><div class="acts"><span>❤ 97</span><span>回复</span></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BOTTOM TAB BAR ===== -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="navigate.home()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>首页</span>
+      </button>
+      <button class="tab-btn" onclick="navigate.discover()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="17" r="2"/><path d="M5 3v14"/><path d="M17 5v14"/></svg>
+        <span>发现</span>
+      </button>
+      <button class="tab-center" onclick="useToast('发布新内容')" aria-label="发布">
+        <div class="pulse-ring"></div>
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+      <button class="tab-btn" onclick="navigate.profile()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 7a4 4 0 0 1-8 0 4 4 0 0 1 8 0z"/><path d="M3 19c0-3.3 2.7-6 6-6h4c3.3 0 6 2.7 6 6"/></svg>
+        <span>我的</span>
+      </button>
+      <button class="tab-btn" onclick="useToast('消息中心')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h16s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>消息</span>
+        <span class="badge">3</span>
+      </button>
+    </div>
+
+    <!-- ===== HOME INDICATOR ===== -->
+    <div class="home-indicator">
+      <div class="pill"></div>
+    </div>
+  </div>
+
+  <!-- ===== SHEET ===== -->
+  <div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="handle"></div>
+      <h3>发送私信</h3>
+      <input type="text" placeholder="给 灯里 写点什么……">
+      <textarea rows="3" placeholder="说你想说的话……" style="resize:none"></textarea>
+      <button type="submit" onclick="closeSheet();useToast('消息已发送')">发送</button>
+    </div>
+  </div>
+
+</div><!-- phone-screen -->
+</div><!-- phone-frame -->
+</div><!-- phone-wrapper -->
+
+<!-- ===== TOAST ===== -->
+<div id="toast" style="position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(80px);background:oklch(0% 0 0/0.8);color:#fff;padding:10px 22px;border-radius:var(--radius-round);font-size:13px;font-weight:500;z-index:999;opacity:0;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);backdrop-filter:blur(10px);pointer-events:none"></div>
+
+<script>
+/* ===== DATA ===== */
+const CATEGORIES=[
+  {name:'为你推荐'},
+  {name:'关注'},
+  {name:'热门'},
+  {name:'番剧'},
+  {name:'插画'},
+  {name:'同人'},
+  {name:'游戏'},
+  {name:'漫展'},
+];
+
+const CARDS={
+  0:[
+    {tag:'番剧推荐',bg:'linear-gradient(135deg,#FDE8D6,#F5C4B0)',emoji:'🌸',title:'「跳跃的回忆」那些年让我们哭过笑过的日常系动画',desc:'从《摇曳露营》到《夏目友人帐》，盘点十部治愈心灵的日常番。',av:'灯',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'灯里',likes:'2.3k',comments:156},
+    {tag:'插画',bg:'linear-gradient(135deg,#D4E8D0,#B0C8B0)',emoji:'🎨',title:'水彩风格的夏日傍晚，希望能带来一丝清凉',desc:'最近迷上了水彩风格的数字绘画，分享一组黄昏时分的街景涂鸦。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫羽川',likes:'4.1k',comments:289},
+    {tag:'音乐',bg:'linear-gradient(135deg,#F5E0C8,#D4C0A8)',emoji:'🎵',title:'2025春番 OP/ED 扫雷——这季度神曲太多了！',desc:'每一季度的音乐盛宴如期而至，六首必听曲目推荐。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'1.8k',comments:203},
+    {tag:'游戏',bg:'linear-gradient(135deg,#E8D0E0,#C8B8D4)',emoji:'🎮',title:'从「动森」到「星露谷」—— 治愈系游戏的共通密码',desc:'为什么这些看起来"什么都没有"的游戏，却能治愈无数人的心？',av:'灯',avBg:'linear-gradient(135deg,#E8C8A8,#B8A8D8)',author:'星灯',likes:'3.5k',comments:412},
+    {tag:'漫展',bg:'linear-gradient(135deg,#C8D8E8,#A8B8D0)',emoji:'📷',title:'上海 CP 漫展归来！战利品和 cos 分享',desc:'早起排队两小时，终于入手了限定版手办！',av:'夏',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'夏祭',likes:'5.2k',comments:387},
+    {tag:'同人',bg:'linear-gradient(135deg,#F0D8C0,#D0B898)',emoji:'📖',title:'【同人小说】夏日的蝉鸣与冰西瓜',desc:'一个关于夏日、蝉鸣、冰镇西瓜和少年少女的短篇故事。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫屋敷',likes:'986',comments:74},
+  ],
+  1:[
+    {tag:'关注',bg:'linear-gradient(135deg,#D4E8F0,#A8C8D8)',emoji:'⭐',title:'星灯 发布了新插画「富士山的清晨」',desc:'凌晨四点出发，等到了最美的日出。画下来分享给你。',av:'灯',avBg:'linear-gradient(135deg,#E8C8A8,#B8A8D8)',author:'星灯',likes:'678',comments:45},
+    {tag:'关注',bg:'linear-gradient(135deg,#F0D8E8,#D0B8C8)',emoji:'🎤',title:'柚子茶 翻唱了「君の知らない物語」',desc:'超级经典的曲目，试着用自己的方式诠释了一下。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'1.1k',comments:89},
+    {tag:'关注',bg:'linear-gradient(135deg,#E0E8D0,#C0D0B0)',emoji:'✏️',title:'猫羽川 的绘画过程分享',desc:'水彩风格上色全过程，附详细步骤解说。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫羽川',likes:'892',comments:67},
+    {tag:'关注',bg:'linear-gradient(135deg,#E0D0E8,#C0B8D8)',emoji:'📝',title:'灯里 的长评：关于「葬送的芙莉莲」的思考',desc:'跨越千年的旅程，关于时间、记忆与爱的故事。',av:'灯',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'灯里',likes:'2.0k',comments:156},
+  ],
+  2:[
+    {tag:'热门 #1',bg:'linear-gradient(135deg,#FFD8B0,#F5B890)',emoji:'🔥',title:'【热】2025年夏季新番完全导览',desc:'超过50部新番一网打尽，你准备好了吗？',av:'夏',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'夏祭',likes:'8.2k',comments:1024},
+    {tag:'热门 #2',bg:'linear-gradient(135deg,#FFD8D0,#F5B8B0)',emoji:'🔥',title:'全网最全二次元圣地巡礼地图',desc:'从秋叶原到池袋，从宝塚到京都，收藏这篇就够了。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫屋敷',likes:'6.7k',comments:892},
+    {tag:'热门 #3',bg:'linear-gradient(135deg,#D0D8E8,#B0C0D8)',emoji:'🔥',title:'2025年上半年动画业界数据报告',desc:'制作公司、原画师、配乐…用数据说话',av:'灯',avBg:'linear-gradient(135deg,#E8C8A8,#B8A8D8)',author:'星灯',likes:'5.4k',comments:678},
+    {tag:'热门 #4',bg:'linear-gradient(135deg,#E0D0C0,#C8B8A8)',emoji:'🔥',title:'声优收入大揭秘：你推一年赚多少？',desc:'深入了解日本声优行业的真实生态。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'4.9k',comments:756},
+  ],
+  3:[
+    {tag:'新番',bg:'linear-gradient(135deg,#D0E8F0,#A8D0E0)',emoji:'📺',title:'2025年夏季番剧前瞻——你最期待哪一部？',desc:'各大制作公司的新作情报汇总。',av:'灯',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'灯里',likes:'3.2k',comments:420},
+    {tag:'补番推荐',bg:'linear-gradient(135deg,#F0E8D0,#D0C8B0)',emoji:'📺',title:'十部必看冷门番剧推荐',desc:'除了热门作，还有这些被忽视的宝藏作品。',av:'夏',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'夏祭',likes:'2.8k',comments:234},
+    {tag:'剧评',bg:'linear-gradient(135deg,#E8D8F0,#C8B8D8)',emoji:'📺',title:'「怪兽8号」第二季深度解析',desc:'剧情走向预测与角色分析。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫羽川',likes:'1.5k',comments:312},
+    {tag:'资讯',bg:'linear-gradient(135deg,#D0E8D8,#A8D0C0)',emoji:'📺',title:'霸权社新作情报公开！制作阵容豪华',desc:'WIT Studio 最新企划独家解读。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'2.1k',comments:178},
+    {tag:'怀旧',bg:'linear-gradient(135deg,#E8D0C0,#C8B8A8)',emoji:'📺',title:'「CLANNAD」播出15周年——那天的樱花树',desc:'那些年让我们哭到不行的经典场景。',av:'灯',avBg:'linear-gradient(135deg,#E8C8A8,#B8A8D8)',author:'星灯',likes:'4.3k',comments:567},
+  ],
+  4:[
+    {tag:'水彩',bg:'linear-gradient(135deg,#E8F0E0,#C8D8B8)',emoji:'🎨',title:'水彩过程｜夏日街角的咖啡店',desc:'画了一间藏在巷子里的小咖啡店。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫羽川',likes:'3.1k',comments:198},
+    {tag:'数码绘',bg:'linear-gradient(135deg,#E0E0F0,#C0C0D8)',emoji:'🎨',title:'原创角色设计——星空的魔法使',desc:'花了两周构思的新角色，希望大家喜欢。',av:'灯',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'灯里',likes:'2.6k',comments:345},
+    {tag:'板绘',bg:'linear-gradient(135deg,#F0E0D8,#D0C0B8)',emoji:'🎨',title:'涂鸦练习册 vol.12——日常摸鱼合集',desc:'一些随手画的小东西，加起来就是生活。',av:'夏',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'夏祭',likes:'1.9k',comments:123},
+    {tag:'教程',bg:'linear-gradient(135deg,#D0E8E8,#B0C8C8)',emoji:'🎨',title:'SAI2 上色技巧：如何画出发光的眼睛',desc:'超详细步骤教程，附笔刷设置。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'4.5k',comments:567},
+    {tag:'厚涂',bg:'linear-gradient(135deg,#E8D8D0,#C8B8B0)',emoji:'🎨',title:'厚涂练习｜黄昏时分的少女',desc:'尝试了新的画法，还在学习中。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫屋敷',likes:'1.2k',comments:89},
+  ],
+  5:[
+    {tag:'同人文',bg:'linear-gradient(135deg,#F5E8D0,#D8C8B0)',emoji:'📖',title:'【同人小说】那年夏天的烟花大会',desc:'一个关于错过与重逢的故事。CP向注意。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫屋敷',likes:'2.3k',comments:189},
+    {tag:'同人图',bg:'linear-gradient(135deg,#E0D8F0,#C0B8D8)',emoji:'📖',title:'画了喜欢的CP！互相喂食太甜了',desc:'不甜不要钱！甜到牙疼系列。',av:'灯',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'灯里',likes:'3.8k',comments:456},
+    {tag:'MAD',bg:'linear-gradient(135deg,#D0E0F0,#B0C0D8)',emoji:'📖',title:'自制 MAD「我们的青春」',desc:'剪辑了十部青春校园番，配乐是YOASOBI。',av:'夏',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'夏祭',likes:'5.1k',comments:678},
+    {tag:'cos',bg:'linear-gradient(135deg,#F0D8E0,#D0B8C8)',emoji:'📖',title:'cos了芙莉莲！拍摄花絮分享',desc:'从化妆到后期，准备了整整一个月。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'6.2k',comments:890},
+  ],
+  6:[
+    {tag:'JRPG',bg:'linear-gradient(135deg,#D0E8D8,#B0C8B8)',emoji:'🎮',title:'2025年最值得期待的 JRPG TOP10',desc:'从《异度神剑4》到《女神异闻录6》，钱包准备好了吗？',av:'灯',avBg:'linear-gradient(135deg,#E8C8A8,#B8A8D8)',author:'星灯',likes:'4.2k',comments:534},
+    {tag:'独立游戏',bg:'linear-gradient(135deg,#E8D8C8,#C8B8A8)',emoji:'🎮',title:'推荐三款治愈系独立游戏',desc:'画面精美、音乐动听、故事感人，适合安静地玩。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'2.7k',comments:198},
+    {tag:'手游',bg:'linear-gradient(135deg,#D8E0E8,#B8C0D0)',emoji:'🎮',title:'原神 5.0 版本新角色测评',desc:'新角色强度分析与抽取建议。',av:'夏',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'夏祭',likes:'3.9k',comments:723},
+    {tag:'游戏音乐',bg:'linear-gradient(135deg,#E0D8D0,#C0B8B0)',emoji:'🎮',title:'游戏 OST 推荐——那些让你起鸡皮疙瘩的 BGM',desc:'戴上耳机，感受游戏音乐的魅力。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫羽川',likes:'1.8k',comments:156},
+  ],
+  7:[
+    {tag:'展会速报',bg:'linear-gradient(135deg,#F0D8C8,#D0B8A8)',emoji:'🏛️',title:'【CP30】首日现场直击！人山人海',desc:'凌晨四点就有人排队了，二次元的热情好可怕。',av:'夏',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'夏祭',likes:'7.8k',comments:1234},
+    {tag:'cos',bg:'linear-gradient(135deg,#E8D0E0,#C8B0C8)',emoji:'🏛️',title:'CP场照合集｜你推今天出镜了吗？',desc:'拍了上百张场照，挑了一些最好看的分享。',av:'灯',avBg:'linear-gradient(135deg,#F5D0C4,#C4B8D4)',author:'灯里',likes:'5.6k',comments:678},
+    {tag:'攻略',bg:'linear-gradient(135deg,#D0E0E0,#B0C0C0)',emoji:'🏛️',title:'漫展新人攻略——从购票到排队一次说清',desc:'第一次去漫展？看这一篇就够了。',av:'猫',avBg:'linear-gradient(135deg,#FFE4D6,#D4C4E8)',author:'猫屋敷',likes:'3.2k',comments:256},
+    {tag:'手办',bg:'linear-gradient(135deg,#E8E0D0,#C8C0B0)',emoji:'🏛️',title:'CP30 限定手办开箱！荷包已空',desc:'限定版真的太好看了，排队三小时也值了。',av:'柚',avBg:'linear-gradient(135deg,#FBC4AB,#C8B8D8)',author:'柚子茶',likes:'2.9k',comments:201},
+  ],
+};
+
+const PROFILE_DATA={
+  posts:[
+    {emoji:'🎵',bg:'linear-gradient(135deg,#F5E0C8,#D4C0A8)',title:'推荐一首最近循环的治愈系歌曲',likes:156},
+    {emoji:'🏕️',bg:'linear-gradient(135deg,#D4E8D0,#B0C8B0)',title:'周末去露营了，看到了超美的星空',likes:312},
+    {emoji:'🌸',bg:'linear-gradient(135deg,#C8D8E8,#A8B8D0)',title:'画了张樱花树下的人设图 🌸',likes:89},
+    {emoji:'📖',bg:'linear-gradient(135deg,#F0D8C0,#D0B898)',title:'夏天、蝉鸣与冰西瓜——短篇',likes:67},
+  ],
+  works:[
+    {emoji:'🖌️',bg:'linear-gradient(135deg,#E8F0E0,#C8D8B8)',title:'水彩练习｜暮色中的灯塔',likes:234},
+    {emoji:'🎨',bg:'linear-gradient(135deg,#E0E0F0,#C0C0D8)',title:'原创角色｜春之精灵',likes:189},
+    {emoji:'✏️',bg:'linear-gradient(135deg,#F0E0D8,#D0C0B8)',title:'速写本 vol.5｜街头人物',likes:145},
+    {emoji:'🎭',bg:'linear-gradient(135deg,#E8D0E0,#C8B8D4)',title:'cos正片｜和服ver.',likes:278},
+  ],
+  bookmarks:[
+    {emoji:'📺',bg:'linear-gradient(135deg,#D0E8F0,#A8D0E0)',title:'收藏：2025夏季番剧前瞻',author:'灯里'},
+    {emoji:'🎮',bg:'linear-gradient(135deg,#D0E8D8,#B0C8B8)',title:'收藏：JRPG TOP10',author:'星灯'},
+    {emoji:'🎨',bg:'linear-gradient(135deg,#E8F0E0,#C8D8B8)',title:'收藏：水彩上色教程',author:'猫羽川'},
+    {emoji:'📖',bg:'linear-gradient(135deg,#F5E8D0,#D8C8B0)',title:'收藏：那年夏天的烟花大会',author:'猫屋敷'},
+  ],
+};
+
+/* ===== ENGINE ===== */
+let currentTab=0,currentCat=0,currentPTab=0,isDetailOpen=false;
+let detailItems=[];
+const feedEl=document.getElementById('feedContainer');
+const profileGridEl=document.getElementById('profileGrid');
+
+/* Render Feed */
+function renderFeed(catIdx){
+  const items=CARDS[catIdx]||CARDS[0];
+  detailItems=items;
+  feedEl.innerHTML=items.map((c,i)=>{
+    const liked=Math.random()>0.5?'liked':'';
+    return `<article class="m-card" data-idx="${i}" onclick="openDetail(${i})">
+      <div class="m-card-cover" style="${c.bg||''}"><span class="m-card-tag"># ${c.tag||'推荐'}</span>
+        <div class="bg"><span style="font-size:22px;color:#fff">${c.emoji||'✨'}</span></div></div>
+      <div class="m-card-body">
+        <h3 class="m-card-title">${c.title||''}</h3>
+        <p class="m-card-desc">${c.desc||''}</p>
+        <div class="m-card-footer">
+          <div class="m-card-author">
+            <div class="m-card-av"><div class="init" style="${c.avBg||''}">${c.av||'?'}</div></div>
+            <span class="m-card-name">${c.author||'匿名'}</span>
+          </div>
+          <div class="m-card-actions">
+            <button class="m-card-act ${liked}" onclick="event.stopPropagation()"><svg viewBox="0 0 18 18" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5"><path d="M9 16.5c-.2 0-.4-.07-.55-.22C6.3 14.35 2 10.68 2 7a4.5 4.5 0 0 1 4.5-4.5c1.3 0 2.48.55 3.32 1.43l1.18 1.13L12.18 2.9A4.5 4.5 0 0 1 16 7c0 3.68-4.3 7.35-6.45 9.28-.15.15-.35.22-.55.22z"/></svg> ${c.likes||'0'}</button>
+            <button class="m-card-act" onclick="event.stopPropagation()"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 8a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8z"/><path d="M8 13v2.5"/></svg> ${c.comments||'0'}</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+/* Render Profile Grid */
+function renderProfile(ptabIdx){
+  const data=ptabIdx===0?PROFILE_DATA.posts:ptabIdx===1?PROFILE_DATA.works:PROFILE_DATA.bookmarks;
+  profileGridEl.innerHTML=data.map(d=>{
+    return `<div class="m-card">
+      <div class="m-card-cover" style="${d.bg||''};display:flex;align-items:center;justify-content:center;font-size:24px">${d.emoji||'✨'}</div>
+      <div class="m-card-body">
+        <h4 class="m-card-title">${d.title||''}</h4>
+        <div style="display:flex;gap:10px;margin-top:4px"><span style="font-size:11px;color:var(--text-tertiary)">❤ ${d.likes||(d.author?'收藏':0)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== NAVIGATE ===== */
+const navigate={
+  home(){
+    if(isDetailOpen) closeDetail(true);
+    currentTab=0;
+    showPage('pageHome');
+    updateTabs(0);
+    const el=document.getElementById('appContent');
+    el.scrollTop=0;
+  },
+  discover(){
+    if(isDetailOpen) closeDetail(true);
+    currentTab=1;
+    showPage('pageDiscover');
+    updateTabs(1);
+    const el=document.getElementById('appContent');
+    el.scrollTop=0;
+  },
+  profile(){
+    if(isDetailOpen) closeDetail(true);
+    currentTab=2;
+    showPage('pageProfile');
+    updateTabs(2);
+    const el=document.getElementById('appContent');
+    el.scrollTop=0;
+  },
+  detail(idx){openDetail(idx);}
+};
+
+function showPage(id){
+  document.querySelectorAll('.page-view').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateTabs(idx){
+  const btns=document.querySelectorAll('.tab-btn');
+  btns.forEach((b,i)=>{
+    if(i===0) b.classList.toggle('active',idx===0);
+    else if(i===1) b.classList.toggle('active',idx===1);
+    else if(i===3) b.classList.toggle('active',idx===2);
+  });
+}
+
+/* ===== CATEGORY SWITCHING ===== */
+document.querySelectorAll('.cat-tab').forEach(tab=>{
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+    const idx=parseInt(this.dataset.cat);
+    currentCat=idx;
+    renderFeed(idx);
+    // Scroll to top of feed
+    document.getElementById('appContent').scrollTop=0;
+  });
+});
+
+/* ===== PROFILE TAB SWITCHING ===== */
+document.querySelectorAll('.profile-tab').forEach(tab=>{
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.profile-tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+    currentPTab=parseInt(this.dataset.ptab);
+    renderProfile(currentPTab);
+  });
+});
+
+/* ===== DETAIL ===== */
+function openDetail(idx){
+  isDetailOpen=true;
+  const item=detailItems[idx];
+  if(!item) return;
+  document.getElementById('detailPage').classList.add('show');
+  document.getElementById('detailPage').classList.remove('slide-out');
+  // Update hero
+  document.getElementById('detailHero').style.background=item.bg||'var(--n-200)';
+  document.getElementById('detailTitle').textContent=item.title||'';
+}
+function closeDetail(instant){
+  isDetailOpen=false;
+  const dp=document.getElementById('detailPage');
+  if(instant){
+    dp.classList.remove('show','slide-out');
+    return;
+  }
+  dp.classList.add('slide-out');
+  setTimeout(()=>{
+    dp.classList.remove('show','slide-out');
+  },280);
+}
+
+/* ===== SEARCH ===== */
+function openSearch(){
+  document.getElementById('searchOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('searchInput').focus(),200);
+}
+function closeSearch(){
+  document.getElementById('searchOverlay').classList.remove('show');
+  document.getElementById('searchInput').blur();
+}
+
+/* ===== SHEET ===== */
+function openSheet(){
+  document.getElementById('sheetOverlay').classList.add('show');
+}
+function closeSheet(){
+  document.getElementById('sheetOverlay').classList.remove('show');
+}
+
+/* ===== TOAST ===== */
+function useToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.opacity='1';
+  t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(t._toast);
+  t._toast=setTimeout(()=>{
+    t.style.opacity='0';
+    t.style.transform='translateX(-50%) translateY(80px)';
+  },1800);
+}
+
+/* ===== PULL TO REFRESH ===== */
+(function(){
+  const el=document.getElementById('appContent');
+  let startY=0,startScroll=0,isPtr=false,ptrActive=false;
+  const ptrEl=document.getElementById('ptrIndicator');
+  const ptrText=document.getElementById('ptrText');
+
+  el.addEventListener('touchstart',function(e){
+    startY=e.touches[0].clientY;
+    startScroll=el.scrollTop;
+    ptrActive=el.scrollTop<=0;
+  },{passive:true});
+
+  el.addEventListener('touchmove',function(e){
+    if(!ptrActive||el.scrollTop>0) return;
+    const dy=e.touches[0].clientY-startY;
+    if(dy>20){
+      isPtr=true;
+      ptrEl.classList.add('show');
+      ptrText.textContent=dy>60?'松开刷新':'继续下拉';
+    }
+  },{passive:true});
+
+  el.addEventListener('touchend',function(){
+    if(isPtr){
+      isPtr=false;
+      ptrEl.classList.remove('show');
+      ptrText.textContent='刷新中…';
+      setTimeout(()=>{
+        renderFeed(currentCat);
+        ptrText.textContent='松开刷新';
+        useToast('已刷新');
+      },600);
+    }
+  },{passive:true});
+})();
+
+/* ===== SWIPE LEFT TO GO BACK ===== */
+(function(){
+  const dp=document.getElementById('detailPage');
+  let sx=0,swiping=false;
+  const hint=document.getElementById('swipeHint');
+
+  dp.addEventListener('touchstart',function(e){
+    if(!isDetailOpen) return;
+    sx=e.touches[0].clientX;
+    swiping=sx<50;
+    if(swiping) hint.classList.add('show');
+  },{passive:true});
+
+  dp.addEventListener('touchmove',function(e){
+    if(!swiping) return;
+    const dx=e.touches[0].clientX-sx;
+    if(dx>60) dp.style.transform=`translateX(${Math.min(dx,120)}px)`;
+    dp.style.opacity=1-Math.min(dx/200,0.4);
+  },{passive:true});
+
+  dp.addEventListener('touchend',function(e){
+    hint.classList.remove('show');
+    if(!swiping) return;
+    const dx=e.changedTouches[0].clientX-sx;
+    dp.style.transform='';
+    dp.style.opacity='';
+    if(dx>80) closeDetail();
+    swiping=false;
+  },{passive:true});
+
+  // Mouse swipe for desktop
+  let msx=0,mswiping=false;
+  dp.addEventListener('mousedown',function(e){
+    if(!isDetailOpen) return;
+    msx=e.clientX;
+    mswiping=msx<50;
+    if(mswiping) hint.classList.add('show');
+  });
+  dp.addEventListener('mousemove',function(e){
+    if(!mswiping) return;
+    const dx=e.clientX-msx;
+    if(dx>60) dp.style.transform=`translateX(${Math.min(dx,120)}px)`;
+    dp.style.opacity=1-Math.min(dx/200,0.4);
+  });
+  window.addEventListener('mouseup',function(e){
+    if(!mswiping) return;
+    hint.classList.remove('show');
+    const dx=e.clientX-msx;
+    dp.style.transform='';
+    dp.style.opacity='';
+    if(dx>80) closeDetail();
+    mswiping=false;
+  });
+})();
+
+/* ===== DRAG-TO-SCROLL ENGINE ===== */
+(function(){
+  const el=document.getElementById('appContent');
+  let isDragging=false,startY=0,startScroll=0,lastY=0,velo=0,lastTime=0;
+  let inertiaId=null;
+
+  function dragStart(e){
+    const tag=e.target.closest('button,a,input,textarea,.cat-tab,.tab-btn,.tab-center,.icon-btn,.search-tag,.search-cancel,.search-recent li,.del,.m-card-act,.profile-btns button,.detail-back,.sheet-send,.control-btn');
+    if(tag) return;
+    isDragging=true;
+    el.classList.add('grabbing');
+    startY=e.type==='touchstart'?e.touches[0].clientY:e.clientY;
+    lastY=startY;
+    startScroll=el.scrollTop;
+    lastTime=performance.now();
+    velo=0;
+    if(inertiaId){cancelAnimationFrame(inertiaId);inertiaId=null;}
+  }
+
+  function dragMove(e){
+    if(!isDragging) return;
+    e.preventDefault();
+    const y=e.type==='touchmove'?e.touches[0].clientY:e.clientY;
+    const delta=startY-y;
+    const now=performance.now();
+    const dt=now-lastTime;
+    if(dt>0) velo=(y-lastY)/dt;
+    lastY=y; lastTime=now;
+    let target=startScroll+delta;
+    const max=el.scrollHeight-el.clientHeight;
+    if(target<0) target*=0.3;
+    else if(target>max) target=max+(target-max)*0.3;
+    el.scrollTop=target;
+  }
+
+  function dragEnd(){
+    if(!isDragging) return;
+    isDragging=false;
+    el.classList.remove('grabbing');
+    const max=el.scrollHeight-el.clientHeight;
+    const cur=el.scrollTop;
+    if(cur<0||cur>max){el.scrollTop=Math.max(0,Math.min(cur,max));return;}
+    if(Math.abs(velo)>0.15){
+      let v=velo*12;
+      function step(){
+        if(Math.abs(v)<0.5){inertiaId=null;return;}
+        v*=0.96;
+        const maxS=el.scrollHeight-el.clientHeight;
+        let next=el.scrollTop+v;
+        if(next<0){next*=0.5;v*=0.7;}else if(next>maxS){next=maxS+(next-maxS)*0.5;v*=0.7;}
+        el.scrollTop=next;
+        if((el.scrollTop<=0&&v<0)||(el.scrollTop>=maxS&&v>0)){inertiaId=null;return;}
+        inertiaId=requestAnimationFrame(step);
+      }
+      inertiaId=requestAnimationFrame(step);
+    }
+  }
+
+  el.addEventListener('mousedown',dragStart);
+  window.addEventListener('mousemove',dragMove);
+  window.addEventListener('mouseup',dragEnd);
+  el.addEventListener('touchstart',dragStart,{passive:false});
+  el.addEventListener('touchmove',dragMove,{passive:false});
+  el.addEventListener('touchend',dragEnd,{passive:false});
+})();
+
+/* ===== INIT ===== */
+renderFeed(0);
+renderProfile(0);
+</script>
+</body>
+</html>

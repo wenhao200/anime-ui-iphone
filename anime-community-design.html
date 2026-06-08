@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二次元社区 UI 设计系统 — 暖屿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  background:oklch(97.5% 0.015 60);
+  color:oklch(22% 0.025 40);
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== DESIGN TOKENS ===== */
+:root{
+  /* --- Primitive Colors (oklch) --- */
+  --cr-50:  oklch(97% 0.015 35);
+  --cr-100: oklch(92% 0.035 35);
+  --cr-200: oklch(84% 0.065 35);
+  --cr-300: oklch(76% 0.095 35);
+  --cr-400: oklch(70% 0.12 35);
+  --cr-500: oklch(63% 0.14 35);
+  --cr-600: oklch(55% 0.145 35);
+  --cr-700: oklch(45% 0.13 35);
+  --cr-800: oklch(36% 0.10 35);
+  --cr-900: oklch(28% 0.07 35);
+
+  --lv-50:  oklch(96% 0.025 300);
+  --lv-100: oklch(90% 0.05 300);
+  --lv-200: oklch(82% 0.07 300);
+  --lv-300: oklch(74% 0.09 300);
+  --lv-400: oklch(68% 0.105 300);
+  --lv-500: oklch(62% 0.11 300);
+
+  --am-50:  oklch(96% 0.025 75);
+  --am-100: oklch(90% 0.055 75);
+  --am-200: oklch(83% 0.09 75);
+  --am-300: oklch(76% 0.115 75);
+  --am-400: oklch(70% 0.13 75);
+  --am-500: oklch(63% 0.14 75);
+
+  --sg-50:  oklch(96% 0.015 140);
+  --sg-100: oklch(91% 0.03 140);
+  --sg-200: oklch(84% 0.05 140);
+  --sg-300: oklch(78% 0.065 140);
+  --sg-400: oklch(72% 0.075 140);
+  --sg-500: oklch(65% 0.085 140);
+
+  /* --- Warm Neutrals --- */
+  --n-50:  oklch(98% 0.008 60);
+  --n-100: oklch(95% 0.01 60);
+  --n-200: oklch(90% 0.012 60);
+  --n-300: oklch(82% 0.014 60);
+  --n-400: oklch(72% 0.016 60);
+  --n-500: oklch(60% 0.018 60);
+  --n-600: oklch(48% 0.02 60);
+  --n-700: oklch(38% 0.022 60);
+  --n-800: oklch(28% 0.024 60);
+  --n-900: oklch(18% 0.022 60);
+
+  /* --- Semantic Colors --- */
+  --cr-primary: var(--cr-400);
+  --cr-primary-hover: var(--cr-500);
+  --cr-primary-active: var(--cr-600);
+  --cr-primary-light: var(--cr-100);
+  --cr-primary-bg: var(--cr-50);
+  --cr-accent: var(--am-400);
+  --cr-accent-hover: var(--am-500);
+  --cr-secondary: var(--lv-400);
+  --cr-success: var(--sg-500);
+  --cr-error: oklch(60% 0.18 25);
+  --cr-warning: var(--am-400);
+
+  /* --- Surface Colors --- */
+  --surface-base: var(--n-50);
+  --surface-raised: oklch(99% 0.005 60);
+  --surface-overlay: oklch(99% 0.008 60);
+  --surface-hover: var(--n-100);
+
+  /* --- Text Colors --- */
+  --text-primary: var(--n-900);
+  --text-secondary: var(--n-600);
+  --text-tertiary: var(--n-400);
+  --text-on-primary: #fff;
+  --text-link: var(--cr-500);
+
+  /* --- Border Colors --- */
+  --border-light: var(--n-100);
+  --border-default: var(--n-200);
+  --border-strong: var(--n-300);
+
+  /* --- Typography --- */
+  --font-display: 'Kiwi Maru','Noto Sans SC','Noto Sans JP',serif;
+  --font-body: 'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --font-size-xs: clamp(0.7rem,0.7rem + 0.1vw,0.75rem);
+  --font-size-sm: clamp(0.8rem,0.8rem + 0.1vw,0.875rem);
+  --font-size-base: clamp(0.9375rem,0.9375rem + 0.1vw,1rem);
+  --font-size-lg: clamp(1.15rem,1.15rem + 0.2vw,1.25rem);
+  --font-size-xl: clamp(1.4rem,1.4rem + 0.3vw,1.75rem);
+  --font-size-2xl: clamp(1.8rem,1.8rem + 0.5vw,2.5rem);
+  --font-size-3xl: clamp(2.2rem,2.2rem + 0.8vw,3.5rem);
+
+  /* --- Spacing (4pt base) --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* --- Radius --- */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-round: 9999px;
+
+  /* --- Shadows --- */
+  --shadow-sm: 0 1px 3px oklch(0% 0 0 / 0.04), 0 1px 2px oklch(0% 0 0 / 0.03);
+  --shadow-md: 0 4px 8px oklch(0% 0 0 / 0.04), 0 2px 4px oklch(0% 0 0 / 0.03);
+  --shadow-lg: 0 10px 25px oklch(0% 0 0 / 0.05), 0 4px 10px oklch(0% 0 0 / 0.04);
+  --shadow-xl: 0 20px 50px oklch(0% 0 0 / 0.07), 0 8px 20px oklch(0% 0 0 / 0.05);
+  --shadow-warm: 0 4px 20px oklch(60% 0.12 35 / 0.12);
+  --shadow-card: 0 2px 12px oklch(0% 0 0 / 0.04), 0 1px 3px oklch(0% 0 0 / 0.03);
+
+  /* --- Transitions --- */
+  --transition-fast: 200ms cubic-bezier(0.25,0.1,0.25,1);
+  --transition-base: 350ms cubic-bezier(0.25,0.1,0.25,1);
+  --transition-spring: 500ms cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ===== UTILITY ===== */
+.container{max-width:1280px;margin:0 auto;padding:0 var(--space-6)}
+.section-title{font-family:var(--font-display);font-size:var(--font-size-xl);font-weight:500;color:var(--text-primary);margin-bottom:var(--space-6)}
+.section-sub{font-size:var(--font-size-sm);color:var(--text-secondary);margin-top:var(--space-1)}
+
+/* ===== NAV ===== */
+.design-nav{
+  position:sticky;top:0;z-index:100;
+  background:oklch(99% 0.008 60 / 0.85);
+  backdrop-filter:blur(20px) saturate(1.2);
+  -webkit-backdrop-filter:blur(20px) saturate(1.2);
+  border-bottom:1px solid var(--border-light);
+}
+.design-nav-inner{
+  display:flex;align-items:center;gap:var(--space-8);
+  max-width:1280px;margin:0 auto;padding:var(--space-3) var(--space-6);
+  overflow-x:auto;
+}
+.design-nav-logo{
+  display:flex;align-items:center;gap:var(--space-2);
+  font-family:var(--font-display);font-size:var(--font-size-lg);font-weight:500;
+  color:var(--cr-primary);white-space:nowrap;text-decoration:none;
+}
+.design-nav-logo svg{width:28px;height:28px}
+.design-nav-links{display:flex;gap:var(--space-1);list-style:none}
+.design-nav-links a{
+  display:block;padding:var(--space-2) var(--space-3);
+  font-size:var(--font-size-sm);color:var(--text-secondary);text-decoration:none;
+  border-radius:var(--radius-md);transition:all var(--transition-fast);
+  white-space:nowrap;
+}
+.design-nav-links a:hover,.design-nav-links a.active{
+  color:var(--cr-primary);background:var(--cr-primary-bg);
+}
+
+/* ===== HERO ===== */
+.hero{
+  padding:var(--space-20) 0 var(--space-16);
+  text-align:center;
+  background:linear-gradient(180deg, var(--cr-primary-bg) 0%, var(--surface-base) 100%);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%, oklch(70% 0.12 35 / 0.08) 0%, transparent 60%);
+  pointer-events:none;
+}
+.hero-content{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 var(--space-6)}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:var(--space-2);
+  padding:var(--space-1) var(--space-3);
+  background:var(--cr-primary-bg);color:var(--cr-500);
+  font-size:var(--font-size-xs);font-weight:500;
+  border-radius:var(--radius-round);margin-bottom:var(--space-4);
+}
+.hero h1{
+  font-family:var(--font-display);font-size:var(--font-size-3xl);font-weight:500;
+  color:var(--text-primary);line-height:1.3;margin-bottom:var(--space-4);
+}
+.hero p{
+  font-size:var(--font-size-lg);color:var(--text-secondary);
+  line-height:1.8;margin-bottom:var(--space-8);
+}
+.hero-actions{display:flex;justify-content:center;gap:var(--space-3);flex-wrap:wrap}
+
+/* ===== BUTTONS ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);
+  padding:var(--space-3) var(--space-6);
+  font-family:var(--font-body);font-size:var(--font-size-sm);font-weight:600;
+  border:none;border-radius:var(--radius-round);
+  cursor:pointer;text-decoration:none;
+  transition:all var(--transition-fast);
+  position:relative;overflow:hidden;
+}
+.btn:focus-visible{outline:2px solid var(--cr-primary);outline-offset:2px}
+.btn-primary{background:var(--cr-primary);color:var(--text-on-primary)}
+.btn-primary:hover{background:var(--cr-primary-hover);transform:translateY(-1px);box-shadow:var(--shadow-warm)}
+.btn-primary:active{transform:translateY(0);box-shadow:none}
+.btn-secondary{
+  background:var(--surface-raised);color:var(--text-primary);
+  border:1px solid var(--border-default);
+}
+.btn-secondary:hover{background:var(--surface-hover);border-color:var(--border-strong);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text-secondary);padding:var(--space-2) var(--space-4)}
+.btn-ghost:hover{background:var(--surface-hover);color:var(--text-primary)}
+.btn-sm{padding:var(--space-2) var(--space-4);font-size:var(--font-size-xs)}
+.btn-lg{padding:var(--space-4) var(--space-8);font-size:var(--font-size-base)}
+
+/* ===== SECTION ===== */
+.design-section{padding:var(--space-16) 0}
+.design-section.alt{background:var(--surface-raised)}
+
+/* ===== TOKENS DISPLAY ===== */
+.tokens-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:var(--space-6);
+}
+.token-card{
+  background:var(--surface-raised);border-radius:var(--radius-lg);
+  padding:var(--space-6);border:1px solid var(--border-light);
+  box-shadow:var(--shadow-sm);
+  transition:all var(--transition-base);
+}
+.token-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.token-card h3{
+  font-family:var(--font-display);font-size:var(--font-size-base);font-weight:500;
+  margin-bottom:var(--space-4);color:var(--text-primary);
+}
+.color-swatches{display:flex;flex-direction:column;gap:var(--space-2)}
+.color-row{display:flex;align-items:center;gap:var(--space-3)}
+.color-swatch{
+  width:32px;height:32px;border-radius:var(--radius-sm);
+  flex-shrink:0;border:1px solid var(--border-light);
+  transition:transform var(--transition-spring);cursor:pointer;
+}
+.color-swatch:hover{transform:scale(1.15)}
+.color-swatch-label{font-size:var(--font-size-xs);color:var(--text-secondary)}
+
+/* ===== COMPONENTS ===== */
+.components-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+  gap:var(--space-8);
+}
+.component-demo{
+  background:var(--surface-raised);border-radius:var(--radius-lg);
+  padding:var(--space-8);border:1px solid var(--border-light);
+  box-shadow:var(--shadow-sm);
+}
+.component-demo h3{
+  font-family:var(--font-display);font-size:var(--font-size-base);font-weight:500;
+  margin-bottom:var(--space-5);color:var(--text-primary);
+}
+.btn-group{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+
+/* --- Tags --- */
+.tag{
+  display:inline-flex;align-items:center;gap:var(--space-1);
+  padding:var(--space-1) var(--space-3);
+  font-size:var(--font-size-xs);font-weight:500;
+  border-radius:var(--radius-round);
+  transition:all var(--transition-fast);cursor:default;
+}
+.tag-anime{background:var(--cr-primary-bg);color:var(--cr-500);border:1px solid var(--cr-200)}
+.tag-game{background:oklch(94% 0.04 300 / 0.6);color:var(--lv-500);border:1px solid var(--lv-200)}
+.tag-music{background:oklch(94% 0.06 75 / 0.6);color:var(--am-500);border:1px solid var(--am-200)}
+.tag-art{background:oklch(94% 0.03 140 / 0.6);color:var(--sg-500);border:1px solid var(--sg-200)}
+
+/* --- Post Card --- */
+.post-card{
+  background:var(--surface-raised);border-radius:var(--radius-lg);
+  border:1px solid var(--border-light);overflow:hidden;
+  box-shadow:var(--shadow-card);
+  transition:all var(--transition-base);
+  cursor:pointer;
+}
+.post-card:hover{
+  box-shadow:var(--shadow-lg);
+  transform:translateY(-3px);
+}
+.post-card-image{
+  aspect-ratio:16/10;background:var(--n-200);
+  position:relative;overflow:hidden;
+}
+.post-card-image img{width:100%;height:100%;object-fit:cover;transition:transform var(--transition-base)}
+.post-card:hover .post-card-image img{transform:scale(1.05)}
+.post-card-tag{
+  position:absolute;top:var(--space-3);left:var(--space-3);
+  padding:var(--space-1) var(--space-3);
+  font-size:var(--font-size-xs);font-weight:500;
+  border-radius:var(--radius-round);
+  background:oklch(0% 0 0 / 0.55);color:#fff;
+  backdrop-filter:blur(8px);
+}
+.post-card-body{padding:var(--space-4)}
+.post-card-title{
+  font-family:var(--font-display);font-size:var(--font-size-base);font-weight:500;
+  color:var(--text-primary);line-height:1.5;margin-bottom:var(--space-2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.post-card-desc{
+  font-size:var(--font-size-sm);color:var(--text-secondary);
+  line-height:1.6;margin-bottom:var(--space-3);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.post-card-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:var(--space-3);border-top:1px solid var(--border-light);
+}
+.post-card-author{display:flex;align-items:center;gap:var(--space-2)}
+.post-card-avatar{
+  width:28px;height:28px;border-radius:var(--radius-round);
+  background:linear-gradient(135deg,var(--cr-200),var(--lv-200));
+  flex-shrink:0;overflow:hidden;
+}
+.post-card-avatar img{width:100%;height:100%;object-fit:cover}
+.post-card-name{font-size:var(--font-size-xs);color:var(--text-secondary);font-weight:500}
+.post-card-stats{display:flex;gap:var(--space-3)}
+.post-card-stat{display:flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-xs);color:var(--text-tertiary)}
+
+/* --- Avatar --- */
+.avatar{
+  width:44px;height:44px;border-radius:var(--radius-round);
+  background:var(--n-200);flex-shrink:0;overflow:hidden;
+  position:relative;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-sm{width:32px;height:32px}
+.avatar-lg{width:60px;height:60px}
+.avatar-xl{width:80px;height:80px}
+.avatar-badge{
+  position:absolute;bottom:-1px;right:-1px;
+  width:14px;height:14px;border-radius:var(--radius-round);
+  border:2px solid var(--surface-raised);
+}
+.avatar-badge.online{background:var(--sg-400)}
+
+/* --- Comment --- */
+.comment{display:flex;gap:var(--space-3);padding:var(--space-4) 0}
+.comment+.comment{border-top:1px solid var(--border-light)}
+.comment-content{flex:1;min-width:0}
+.comment-header{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)}
+.comment-author{font-size:var(--font-size-sm);font-weight:600;color:var(--text-primary)}
+.comment-time{font-size:var(--font-size-xs);color:var(--text-tertiary)}
+.comment-text{font-size:var(--font-size-sm);color:var(--text-secondary);line-height:1.7}
+.comment-actions{display:flex;gap:var(--space-4);margin-top:var(--space-2)}
+.comment-action{font-size:var(--font-size-xs);color:var(--text-tertiary);cursor:pointer;transition:color var(--transition-fast)}
+.comment-action:hover{color:var(--cr-primary)}
+
+/* --- Input --- */
+.input-wrap{position:relative}
+.input-field{
+  width:100%;
+  padding:var(--space-3) var(--space-4);
+  background:var(--n-50);border:1px solid var(--border-default);
+  border-radius:var(--radius-md);
+  font-family:var(--font-body);font-size:var(--font-size-sm);
+  color:var(--text-primary);
+  transition:all var(--transition-fast);
+}
+.input-field::placeholder{color:var(--text-tertiary)}
+.input-field:focus{outline:none;border-color:var(--cr-300);box-shadow:0 0 0 3px var(--cr-100)}
+.search-input{
+  padding-left:var(--space-10);
+  background:var(--surface-raised);border-color:var(--border-light);
+  border-radius:var(--radius-round);
+}
+.search-icon{
+  position:absolute;left:var(--space-4);top:50%;transform:translateY(-50%);
+  color:var(--text-tertiary);pointer-events:none;
+}
+
+/* --- Bottom Nav (Mobile) --- */
+.bottom-nav-mockup{
+  display:flex;align-items:center;justify-content:space-around;
+  padding:var(--space-2) var(--space-4);
+  background:var(--surface-raised);
+  border-top:1px solid var(--border-light);
+  border-radius:var(--radius-lg);
+  margin-top:var(--space-4);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:var(--space-2) var(--space-4);
+  color:var(--text-tertiary);font-size:10px;
+  cursor:pointer;transition:all var(--transition-fast);
+  border-radius:var(--radius-md);border:none;background:none;font-family:var(--font-body);
+}
+.nav-item svg{width:22px;height:22px;transition:all var(--transition-fast)}
+.nav-item.active{color:var(--cr-primary)}
+.nav-item.active svg{color:var(--cr-primary);filter:drop-shadow(0 1px 3px var(--cr-200))}
+.nav-item:hover{color:var(--cr-primary)}
+.nav-center{
+  position:relative;top:-8px;
+  width:48px;height:48px;border-radius:var(--radius-round);
+  background:linear-gradient(135deg,var(--cr-300),var(--cr-500));
+  color:#fff;border:none;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:var(--shadow-warm);
+  transition:all var(--transition-spring);
+}
+.nav-center:hover{transform:scale(1.1);box-shadow:0 6px 25px oklch(60% 0.12 35 / 0.25)}
+
+/* ===== FEED DEMO ===== */
+.feed-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:var(--space-5);
+}
+.feed-grid .post-card{animation:feedIn 0.5s ease-out both}
+@keyframes feedIn{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.feed-grid .post-card:nth-child(2){animation-delay:0.08s}
+.feed-grid .post-card:nth-child(3){animation-delay:0.16s}
+.feed-grid .post-card:nth-child(4){animation-delay:0.24s}
+.feed-grid .post-card:nth-child(5){animation-delay:0.32s}
+.feed-grid .post-card:nth-child(6){animation-delay:0.40s}
+
+/* ===== PROFILE CARD ===== */
+.profile-card{
+  display:flex;gap:var(--space-6);
+  background:var(--surface-raised);border-radius:var(--radius-xl);
+  padding:var(--space-8);border:1px solid var(--border-light);
+  box-shadow:var(--shadow-md);
+  align-items:center;flex-wrap:wrap;
+}
+.profile-info{flex:1;min-width:200px}
+.profile-name{font-family:var(--font-display);font-size:var(--font-size-xl);font-weight:500;color:var(--text-primary)}
+.profile-bio{font-size:var(--font-size-sm);color:var(--text-secondary);margin:var(--space-2) 0 var(--space-4)}
+.profile-stats{display:flex;gap:var(--space-6)}
+.profile-stat{text-align:center}
+.profile-stat-num{font-family:var(--font-display);font-size:var(--font-size-lg);font-weight:500;color:var(--text-primary)}
+.profile-stat-label{font-size:var(--font-size-xs);color:var(--text-tertiary)}
+
+/* ===== TAB SYSTEM ===== */
+.tabs{display:flex;gap:var(--space-1);border-bottom:1px solid var(--border-light);margin-bottom:var(--space-6)}
+.tab{
+  padding:var(--space-3) var(--space-5);
+  font-size:var(--font-size-sm);font-weight:500;color:var(--text-secondary);
+  background:none;border:none;cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all var(--transition-fast);font-family:var(--font-body);
+  margin-bottom:-1px;
+}
+.tab:hover{color:var(--text-primary)}
+.tab.active{color:var(--cr-primary);border-bottom-color:var(--cr-primary)}
+
+/* ===== ACTION BAR ===== */
+.action-bar{
+  display:flex;align-items:center;gap:var(--space-1);
+  padding:var(--space-3) 0;
+}
+.action-btn{
+  display:flex;align-items:center;gap:var(--space-1);
+  padding:var(--space-2) var(--space-3);
+  font-size:var(--font-size-sm);color:var(--text-secondary);
+  background:none;border:none;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all var(--transition-fast);font-family:var(--font-body);
+}
+.action-btn:hover{background:var(--surface-hover);color:var(--cr-primary)}
+.action-btn.liked{color:var(--cr-error)}
+.action-btn svg{width:18px;height:18px}
+
+/* ===== POST DETAIL ===== */
+.detail-card{
+  background:var(--surface-raised);border-radius:var(--radius-xl);
+  overflow:hidden;border:1px solid var(--border-light);
+  box-shadow:var(--shadow-md);
+}
+.detail-cover{aspect-ratio:16/9;background:var(--n-200);position:relative;overflow:hidden}
+.detail-cover img{width:100%;height:100%;object-fit:cover}
+.detail-body{padding:var(--space-8)}
+.detail-tags{display:flex;gap:var(--space-2);margin-bottom:var(--space-4)}
+.detail-title{font-family:var(--font-display);font-size:var(--font-size-xl);font-weight:500;color:var(--text-primary);line-height:1.4;margin-bottom:var(--space-4)}
+.detail-meta{display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-6);flex-wrap:wrap}
+.detail-author{display:flex;align-items:center;gap:var(--space-2)}
+.detail-content{font-size:var(--font-size-base);color:var(--text-secondary);line-height:1.9}
+
+/* ===== FOOTER ===== */
+.footer{
+  padding:var(--space-12) 0 var(--space-8);
+  text-align:center;border-top:1px solid var(--border-light);
+}
+.footer-logo{font-family:var(--font-display);font-size:var(--font-size-lg);font-weight:500;color:var(--cr-primary);margin-bottom:var(--space-2)}
+.footer p{font-size:var(--font-size-sm);color:var(--text-tertiary)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .hero{padding:var(--space-12) 0 var(--space-10)}
+  .hero h1{font-size:var(--font-size-2xl)}
+  .feed-grid{grid-template-columns:1fr}
+  .profile-card{flex-direction:column;text-align:center}
+  .profile-stats{justify-content:center}
+  .components-grid{grid-template-columns:1fr}
+  .container{padding:0 var(--space-4)}
+  .detail-body{padding:var(--space-5)}
+}
+
+/* ===== SCROLLBAR (custom) ===== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--n-300);border-radius:var(--radius-round)}
+::-webkit-scrollbar-thumb:hover{background:var(--n-400)}
+
+/* ===== DECORATIVE ELEMENTS ===== */
+.floating-circle{
+  position:absolute;border-radius:50%;
+  pointer-events:none;opacity:0.6;
+}
+.floating-circle.c1{
+  width:300px;height:300px;
+  background:radial-gradient(circle, oklch(70% 0.12 35 / 0.08), transparent);
+  top:-100px;right:-80px;
+}
+.floating-circle.c2{
+  width:200px;height:200px;
+  background:radial-gradient(circle, oklch(68% 0.11 300 / 0.06), transparent);
+  bottom:-60px;left:-60px;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="design-nav">
+  <div class="design-nav-inner">
+    <a href="#" class="design-nav-logo">
+      <svg viewBox="0 0 28 28" fill="none"><path d="M14 2a12 12 0 1 0 0 24 12 12 0 0 0 0-24z" fill="currentColor" opacity="0.15"/><path d="M14 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" fill="currentColor" opacity="0.35"/><circle cx="14" cy="14" r="4" fill="currentColor"/></svg>
+      暖屿
+    </a>
+    <ul class="design-nav-links">
+      <li><a href="#tokens" class="active">设计 Token</a></li>
+      <li><a href="#components">组件库</a></li>
+      <li><a href="#feed">信息流</a></li>
+      <li><a href="#detail">内容详情</a></li>
+      <li><a href="#profile">个人主页</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="floating-circle c1"></div>
+  <div class="floating-circle c2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="3" fill="currentColor"/></svg>
+      UI Design System · v1.0
+    </div>
+    <h1>暖屿 · 二次元社区<br>用户界面设计系统</h1>
+    <p>为泛 ACG 爱好者打造的温暖治愈系社区 UI。<br>融合日式治愈美学与现代交互设计，让每个角落都有温度。</p>
+    <div class="hero-actions">
+      <a href="#components" class="btn btn-primary">浏览组件库</a>
+      <a href="#feed" class="btn btn-secondary">查看信息流</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DESIGN TOKENS ===== -->
+<section class="design-section" id="tokens">
+  <div class="container">
+    <h2 class="section-title">🎨 设计 Token</h2>
+    <p class="section-sub" style="margin-bottom:var(--space-8)">基于 OKLCH 色彩空间的感知均匀配色系统，暖色调中性色带出治愈氛围</p>
+
+    <div class="tokens-grid">
+      <!-- Primary -->
+      <div class="token-card">
+        <h3>珊瑚 · 主色</h3>
+        <div class="color-swatches">
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-50)"></div><span class="color-swatch-label">50</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-100)"></div><span class="color-swatch-label">100</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-200)"></div><span class="color-swatch-label">200</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-300)"></div><span class="color-swatch-label">300</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-400)"></div><span class="color-swatch-label">400 ← primary</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-500)"></div><span class="color-swatch-label">500</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-600);border-color:var(--n-300)"></div><span class="color-swatch-label" style="color:var(--n-500)">600</span></div>
+        </div>
+      </div>
+
+      <!-- Warm Neutrals -->
+      <div class="token-card">
+        <h3>暖灰 · 中性色</h3>
+        <div class="color-swatches">
+          <div class="color-row"><div class="color-swatch" style="background:var(--n-50);border-color:var(--n-200)"></div><span class="color-swatch-label">50 · 背景</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--n-100);border-color:var(--n-200)"></div><span class="color-swatch-label">100</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--n-300)"></div><span class="color-swatch-label">300 · 边框</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--n-500)"></div><span class="color-swatch-label">500</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--n-700)"></div><span class="color-swatch-label">700</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--n-900)"></div><span class="color-swatch-label" style="color:#aaa">900 · 文字</span></div>
+        </div>
+      </div>
+
+      <!-- Accent & Semantic -->
+      <div class="token-card">
+        <h3>辅助 · 语义色</h3>
+        <div class="color-swatches">
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-accent)"></div><span class="color-swatch-label">琥珀 · 强调</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--lv-400)"></div><span class="color-swatch-label">薰衣草 · 次强调</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--sg-400)"></div><span class="color-swatch-label">青绿 · 成功</span></div>
+          <div class="color-row"><div class="color-swatch" style="background:var(--cr-error)"></div><span class="color-swatch-label">错误</span></div>
+        </div>
+        <h3 style="margin-top:var(--space-5)">排版</h3>
+        <p style="font-size:var(--font-size-sm);color:var(--text-secondary)">显示: Kiwi Maru (日系圆润) · 正文: Noto Sans SC</p>
+        <div style="margin-top:var(--space-3);display:flex;flex-wrap:wrap;gap:var(--space-3)">
+          <span style="font-size:var(--font-size-xs);color:var(--text-tertiary);font-family:var(--font-body)">XS 0.75rem · 辅助</span>
+          <span style="font-size:var(--font-size-sm);color:var(--text-secondary);font-family:var(--font-body)">SM 0.875rem · 副文本</span>
+          <span style="font-size:var(--font-size-base);font-family:var(--font-body)">BASE 1rem · 正文</span>
+          <span style="font-size:var(--font-size-lg);font-weight:600;font-family:var(--font-display)">LG 1.25rem · 小标题</span>
+        </div>
+        <div style="margin-top:var(--space-2);display:flex;flex-wrap:wrap;gap:var(--space-3)">
+          <span style="font-size:var(--font-size-xl);font-weight:500;font-family:var(--font-display)">XL 1.75rem</span>
+          <span style="font-size:var(--font-size-2xl);font-weight:500;font-family:var(--font-display)">2XL 2.5rem</span>
+        </div>
+      </div>
+
+      <!-- Spacing & Shadows -->
+      <div class="token-card">
+        <h3>间距 · 4pt 基准</h3>
+        <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+          <div style="display:flex;align-items:center;gap:var(--space-2)"><span class="color-swatch-label">1</span><div style="width:1rem;height:4px;background:var(--cr-200);border-radius:2px"></div></div>
+          <div style="display:flex;align-items:center;gap:var(--space-2)"><span class="color-swatch-label">2</span><div style="width:2rem;height:4px;background:var(--cr-300);border-radius:2px"></div></div>
+          <div style="display:flex;align-items:center;gap:var(--space-2)"><span class="color-swatch-label">3</span><div style="width:3rem;height:4px;background:var(--cr-400);border-radius:2px"></div></div>
+          <div style="display:flex;align-items:center;gap:var(--space-2)"><span class="color-swatch-label">4</span><div style="width:4rem;height:4px;background:var(--cr-500);border-radius:2px"></div></div>
+          <div style="display:flex;align-items:center;gap:var(--space-2)"><span class="color-swatch-label">6</span><div style="width:6rem;height:4px;background:var(--cr-600);border-radius:2px"></div></div>
+        </div>
+        <h3 style="margin-top:var(--space-5)">阴影</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-2)">
+          <div style="height:40px;border-radius:8px;background:var(--surface-raised);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-tertiary)">sm</div>
+          <div style="height:40px;border-radius:8px;background:var(--surface-raised);box-shadow:var(--shadow-md);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-tertiary)">md</div>
+          <div style="height:40px;border-radius:8px;background:var(--surface-raised);box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-tertiary)">lg</div>
+          <div style="height:40px;border-radius:8px;background:var(--surface-raised);box-shadow:var(--shadow-warm);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--cr-500)">warm (hover)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COMPONENTS ===== -->
+<section class="design-section alt" id="components">
+  <div class="container">
+    <h2 class="section-title">🧩 组件库</h2>
+    <p class="section-sub" style="margin-bottom:var(--space-8)">经过精心打磨的核心组件，保持一致的交互语言</p>
+
+    <div class="components-grid">
+      <!-- Buttons -->
+      <div class="component-demo">
+        <h3>按钮</h3>
+        <div class="btn-group">
+          <button class="btn btn-primary">关注</button>
+          <button class="btn btn-secondary">浏览</button>
+          <button class="btn btn-ghost">取消</button>
+        </div>
+        <div class="btn-group" style="margin-top:var(--space-3)">
+          <button class="btn btn-primary btn-sm">小按钮</button>
+          <button class="btn btn-primary">默认</button>
+          <button class="btn btn-primary btn-lg">大按钮</button>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="component-demo">
+        <h3>标签</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">
+          <span class="tag tag-anime"># 番剧</span>
+          <span class="tag tag-game"># 游戏</span>
+          <span class="tag tag-music"># 音乐</span>
+          <span class="tag tag-art"># 插画</span>
+          <span class="tag tag-anime"># 同人</span>
+          <span class="tag tag-game"># 手办</span>
+          <span class="tag tag-music"># 声优</span>
+          <span class="tag tag-art"># 表纸</span>
+        </div>
+      </div>
+
+      <!-- Avatar -->
+      <div class="component-demo">
+        <h3>头像</h3>
+        <div style="display:flex;align-items:flex-end;gap:var(--space-4)">
+          <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#F5D0C4,#C4B8D4);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">M</div></div>
+          <div class="avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#FFE4D6,#D4C4E8);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff">喵</div></div>
+          <div class="avatar avatar-lg" style="position:relative">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#FBC4AB,#C8B8D8);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff">柚</div>
+            <span class="avatar-badge online"></span>
+          </div>
+          <div class="avatar avatar-xl" style="position:relative">
+            <div style="width:100%;height:100%;background:linear-gradient(135deg,#E8C8A8,#B8A8D8);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff">灯</div>
+            <span class="avatar-badge online"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="component-demo">
+        <h3>输入框</h3>
+        <div style="display:flex;flex-direction:column;gap:var(--space-3)">
+          <div class="input-wrap">
+            <input class="input-field" type="text" placeholder="搜索番剧、角色、话题……" value="">
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
+            </span>
+          </div>
+          <input class="input-field" type="text" placeholder="写下你的评论……">
+          <div style="display:flex;gap:var(--space-2);align-items:center">
+            <input class="input-field" type="text" placeholder="@提及" style="flex:1">
+            <button class="btn btn-primary btn-sm">发布</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="component-demo">
+        <h3>操作栏</h3>
+        <div class="action-bar">
+          <button class="action-btn liked">
+            <svg viewBox="0 0 18 18" fill="currentColor"><path d="M9 16.5c-.2 0-.4-.07-.55-.22C6.3 14.35 2 10.68 2 7a4.5 4.5 0 0 1 4.5-4.5c1.3 0 2.48.55 3.32 1.43l1.18 1.13L12.18 2.9A4.5 4.5 0 0 1 16 7c0 3.68-4.3 7.35-6.45 9.28-.15.15-.35.22-.55.22z"/></svg>
+            128
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8z"/><path d="M8 13v2.5"/><path d="M13 8h2.5"/></svg>
+            36
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5.5"/><path d="M7.5 8 9 9.5 10.5 8"/><path d="M9 9.5V3"/></svg>
+            分享
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 11.5a4 4 0 0 1 0-5"/><path d="M9 13a4 4 0 0 1 0-5"/><path d="M12 11.5a4 4 0 0 1 0-5"/></svg>
+            收藏
+          </button>
+        </div>
+      </div>
+
+      <!-- Comment -->
+      <div class="component-demo">
+        <h3>评论</h3>
+        <div class="comment">
+          <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#F5D0C4,#C4B8D4);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">夏</div></div>
+          <div class="comment-content">
+            <div class="comment-header"><span class="comment-author">夏祭</span><span class="comment-time">3分钟前</span></div>
+            <div class="comment-text">这个画师的水彩风格太温柔了，特别是眼睛的高光处理，完全就是治愈系天花板！</div>
+            <div class="comment-actions"><span class="comment-action">❤ 24</span><span class="comment-action">回复</span></div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#FFE4D6,#D4C4E8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">猫</div></div>
+          <div class="comment-content">
+            <div class="comment-header"><span class="comment-author">猫屋敷</span><span class="comment-time">15分钟前</span></div>
+            <div class="comment-text">想起《摇曳露营》里的清晨富士山，那种安静又温暖的感觉一模一样 🏕️</div>
+            <div class="comment-actions"><span class="comment-action">❤ 52</span><span class="comment-action">回复</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Nav (Mobile) -->
+      <div class="component-demo">
+        <h3>底部导航 (移动端)</h3>
+        <div class="bottom-nav-mockup">
+          <button class="nav-item active">
+            <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 11 3l8 6.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>首页</span>
+          </button>
+          <button class="nav-item">
+            <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="17" r="2"/><path d="M5 3v14"/><path d="M17 5v14"/></svg>
+            <span>发现</span>
+          </button>
+          <button class="nav-center" aria-label="发布">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5v12M5 11h12"/></svg>
+          </button>
+          <button class="nav-item">
+            <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 0 1-8 0 4 4 0 0 1 8 0z"/><path d="M3 19c0-3.3 2.7-6 6-6h4c3.3 0 6 2.7 6 6"/></svg>
+            <span>我的</span>
+          </button>
+          <button class="nav-item">
+            <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h16s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>消息</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== IMMERSIVE FEED ===== -->
+<section class="design-section" id="feed">
+  <div class="container">
+    <h2 class="section-title">🌸 沉浸式信息流</h2>
+    <p class="section-sub" style="margin-bottom:var(--space-8)">瀑布流布局 · 渐进加载 · 交互反馈，营造流畅的浏览体验</p>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active">为你推荐</button>
+      <button class="tab">关注动态</button>
+      <button class="tab">热门榜</button>
+      <button class="tab">最新</button>
+    </div>
+
+    <div class="feed-grid">
+      <!-- Card 1 -->
+      <article class="post-card" style="animation-delay:0s">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#FDE8D6,#F5C4B0);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">🌸</div>
+          <span class="post-card-tag"># 番剧推荐</span>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">「跳跃的回忆」—— 那些年让我们哭过笑过的日常系动画</h3>
+          <p class="post-card-desc">从《摇曳露营》到《夏目友人帐》，盘点十部治愈心灵的日常番，每一部都是冬日暖阳。</p>
+          <div class="post-card-meta">
+            <div class="post-card-author">
+              <div class="post-card-avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#F5D0C4,#C4B8D4);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">灯</div></div>
+              <span class="post-card-name">灯里</span>
+            </div>
+            <div class="post-card-stats">
+              <span class="post-card-stat">❤ 2.3k</span>
+              <span class="post-card-stat">💬 156</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="post-card" style="animation-delay:0.08s">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#D4E8D0,#B0C8B0);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">🎨</div>
+          <span class="post-card-tag"># 插画</span>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">新作 · 水彩风格的夏日傍晚，希望能带来一丝清凉</h3>
+          <p class="post-card-desc">最近迷上了水彩风格的数字绘画，分享一组黄昏时分的街景涂鸦，希望大家喜欢！</p>
+          <div class="post-card-meta">
+            <div class="post-card-author">
+              <div class="post-card-avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#FFE4D6,#D4C4E8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">猫</div></div>
+              <span class="post-card-name">猫羽川</span>
+            </div>
+            <div class="post-card-stats">
+              <span class="post-card-stat">❤ 4.1k</span>
+              <span class="post-card-stat">💬 289</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="post-card" style="animation-delay:0.16s">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#F5E0C8,#D4C0A8);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">🎵</div>
+          <span class="post-card-tag"># 音乐</span>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">2025年春番 OP/ED 扫雷——这季度神曲太多了！</h3>
+          <p class="post-card-desc">每一季度的音乐盛宴如期而至，这次推荐六首必听的OP和ED，戴上耳机享受吧。</p>
+          <div class="post-card-meta">
+            <div class="post-card-author">
+              <div class="post-card-avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#FBC4AB,#C8B8D8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">柚</div></div>
+              <span class="post-card-name">柚子茶</span>
+            </div>
+            <div class="post-card-stats">
+              <span class="post-card-stat">❤ 1.8k</span>
+              <span class="post-card-stat">💬 203</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 4 -->
+      <article class="post-card" style="animation-delay:0.24s">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#E8D0E0,#C8B8D4);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">🎮</div>
+          <span class="post-card-tag"># 游戏</span>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">从「动森」到「星露谷」—— 治愈系游戏的共通密码</h3>
+          <p class="post-card-desc">为什么这些看起来"什么都没有"的游戏，却能治愈无数人的心？深度解析治愈系游戏设计哲学。</p>
+          <div class="post-card-meta">
+            <div class="post-card-author">
+              <div class="post-card-avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#E8C8A8,#B8A8D8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">灯</div></div>
+              <span class="post-card-name">星灯</span>
+            </div>
+            <div class="post-card-stats">
+              <span class="post-card-stat">❤ 3.5k</span>
+              <span class="post-card-stat">💬 412</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 5 -->
+      <article class="post-card" style="animation-delay:0.32s">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#C8D8E8,#A8B8D0);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">📷</div>
+          <span class="post-card-tag"># 漫展</span>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">上海 CP 漫展归来！分享一下今天的战利品和 cos</h3>
+          <p class="post-card-desc">早起排队两小时，终于入手了限定版手办！这次cos的是新番里的角色，大家觉得还原度如何？</p>
+          <div class="post-card-meta">
+            <div class="post-card-author">
+              <div class="post-card-avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#F5D0C4,#C4B8D4);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">夏</div></div>
+              <span class="post-card-name">夏祭</span>
+            </div>
+            <div class="post-card-stats">
+              <span class="post-card-stat">❤ 5.2k</span>
+              <span class="post-card-stat">💬 387</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 6 -->
+      <article class="post-card" style="animation-delay:0.40s">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#F0D8C0,#D0B898);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">📖</div>
+          <span class="post-card-tag"># 同人</span>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">【同人小说】夏日的蝉鸣与冰西瓜——那年夏天的故事</h3>
+          <p class="post-card-desc">一个关于夏日、蝉鸣、冰镇西瓜和少年少女的短篇故事，希望能唤起你记忆里的那个夏天。</p>
+          <div class="post-card-meta">
+            <div class="post-card-author">
+              <div class="post-card-avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#FFE4D6,#D4C4E8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">猫</div></div>
+              <span class="post-card-name">猫屋敷</span>
+            </div>
+            <div class="post-card-stats">
+              <span class="post-card-stat">❤ 986</span>
+              <span class="post-card-stat">💬 74</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DETAIL PAGE ===== -->
+<section class="design-section alt" id="detail">
+  <div class="container">
+    <h2 class="section-title">📄 内容详情页</h2>
+    <p class="section-sub" style="margin-bottom:var(--space-8)">沉浸式阅读体验，清晰的信息层级和社交互动区域</p>
+
+    <div class="detail-card">
+      <div class="detail-cover">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#FDE8D6,#F5C4B0);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:2rem;flex-direction:column;gap:var(--space-2)">
+          <span style="font-size:4rem">🌸</span>
+          <span style="font-size:var(--font-size-base);font-weight:400;opacity:0.8">温暖治愈  ·  静谧时光</span>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-tags">
+          <span class="tag tag-anime"># 番剧推荐</span>
+          <span class="tag tag-music"># 配乐</span>
+          <span class="tag tag-art"># 治愈系</span>
+        </div>
+        <h1 class="detail-title">「跳跃的回忆」—— 那些年让我们哭过笑过的日常系动画</h1>
+        <div class="detail-meta">
+          <div class="detail-author">
+            <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#F5D0C4,#C4B8D4);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">灯</div></div>
+            <span style="font-size:var(--font-size-sm);font-weight:600;color:var(--text-primary)">灯里</span>
+          </div>
+          <span style="font-size:var(--font-size-sm);color:var(--text-tertiary)">2025年6月8日</span>
+          <span style="font-size:var(--font-size-sm);color:var(--text-tertiary)">阅读 12min</span>
+        </div>
+        <div class="detail-content">
+          <p style="margin-bottom:var(--space-4)">日常系动画有一种独特的魅力——它们不靠宏大叙事取胜，而是在平凡的日常中挖掘出让人会心一笑的温暖瞬间。没有什么拯救世界，没有什么惊天动地，只有放学后的便利店、夏夜的烟花、冬日清晨的第一杯热茶。</p>
+          <p style="margin-bottom:var(--space-4)">从《摇曳露营》中独自享受富士山清晨的女孩，到《夏目友人帐》里与妖怪之间淡淡的羁绊，这些作品像一杯温热的玄米茶，不急不躁，恰到好处。今天想和大家聊聊那些让我在深夜偷偷抹眼泪的日常动画。</p>
+          <blockquote style="margin:var(--space-6) 0;padding:var(--space-5);border-left:3px solid var(--cr-300);background:var(--cr-primary-bg);border-radius:0 var(--radius-md) var(--radius-md) 0;font-style:italic;color:var(--text-secondary)">
+            "重要的东西有时会迟来一步，无论是爱情还是生活。"<br>
+            —— 《夏目友人帐》
+          </blockquote>
+          <p>每一部好的日常番都像是给生活按下了慢放键，让我们有机会停下来，看看周围的风景，感受那些被忽略的温柔。</p>
+        </div>
+        <div class="action-bar" style="border-top:1px solid var(--border-light);margin-top:var(--space-6);padding-top:var(--space-4)">
+          <button class="action-btn liked">
+            <svg viewBox="0 0 18 18" fill="currentColor"><path d="M9 16.5c-.2 0-.4-.07-.55-.22C6.3 14.35 2 10.68 2 7a4.5 4.5 0 0 1 4.5-4.5c1.3 0 2.48.55 3.32 1.43l1.18 1.13L12.18 2.9A4.5 4.5 0 0 1 16 7c0 3.68-4.3 7.35-6.45 9.28-.15.15-.35.22-.55.22z"/></svg>
+            2.3k
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8z"/><path d="M8 13v2.5"/><path d="M13 8h2.5"/></svg>
+            分享
+          </button>
+          <button class="action-btn">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 11.5a4 4 0 0 1 0-5"/><path d="M9 13a4 4 0 0 1 0-5"/><path d="M12 11.5a4 4 0 0 1 0-5"/></svg>
+            收藏
+          </button>
+        </div>
+
+        <!-- Comments Section -->
+        <div style="margin-top:var(--space-8);border-top:1px solid var(--border-light);padding-top:var(--space-6)">
+          <h3 style="font-family:var(--font-display);font-size:var(--font-size-base);font-weight:500;margin-bottom:var(--space-4)">评论 · 156</h3>
+          <div style="display:flex;gap:var(--space-3);margin-bottom:var(--space-6)">
+            <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#F5D0C4,#C4B8D4);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">M</div></div>
+            <div style="flex:1">
+              <input class="input-field" type="text" placeholder="写下你的想法……">
+            </div>
+          </div>
+          <div class="comment">
+            <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#FFE4D6,#D4C4E8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">猫</div></div>
+            <div class="comment-content">
+              <div class="comment-header"><span class="comment-author">猫屋敷</span><span class="comment-time">3分钟前</span></div>
+              <div class="comment-text">每次看《夏目》都会哭，不是悲伤，而是被那种温柔击中的感觉。推荐给所有觉得孤独的人。</div>
+              <div class="comment-actions"><span class="comment-action">❤ 52</span><span class="comment-action">回复</span></div>
+            </div>
+          </div>
+          <div class="comment">
+            <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#FBC4AB,#C8B8D8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">柚</div></div>
+            <div class="comment-content">
+              <div class="comment-header"><span class="comment-author">柚子茶</span><span class="comment-time">15分钟前</span></div>
+              <div class="comment-text">必须提名《摇曳露营》！一个人露营的孤独感其实很治愈，加上优质的配乐，简直是精神SPA。</div>
+              <div class="comment-actions"><span class="comment-action">❤ 38</span><span class="comment-action">回复</span></div>
+            </div>
+          </div>
+          <div class="comment">
+            <div class="avatar avatar-sm"><div style="width:100%;height:100%;background:linear-gradient(135deg,#E8C8A8,#B8A8D8);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff">灯</div></div>
+            <div class="comment-content">
+              <div class="comment-header"><span class="comment-author">星灯</span><span class="comment-time">1小时前</span></div>
+              <div class="comment-text">日常系动画的魅力就在于——它们告诉我们，平凡的生活也可以很美好。不需要拯救世界，好好过每一天就是英雄主义。</div>
+              <div class="comment-actions"><span class="comment-action">❤ 97</span><span class="comment-action">回复</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROFILE ===== -->
+<section class="design-section" id="profile">
+  <div class="container">
+    <h2 class="section-title">👤 个人主页</h2>
+    <p class="section-sub" style="margin-bottom:var(--space-8)">表达个性的个人空间，展示创作与社交连接</p>
+
+    <div class="profile-card" style="margin-bottom:var(--space-8)">
+      <div class="avatar avatar-xl" style="position:relative">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#FBC4AB,#C8B8D8);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff">灯</div>
+        <span class="avatar-badge online"></span>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name">灯里 <span style="font-size:var(--font-size-sm);font-weight:400;color:var(--text-tertiary);margin-left:var(--space-2)">@akari_chan</span></div>
+        <p class="profile-bio">日常番爱好者 | 偶尔画画 | 声优厨 | 正在努力成为更好的自己 🏕️</p>
+        <div style="display:flex;gap:var(--space-2)">
+          <button class="btn btn-primary btn-sm">关注</button>
+          <button class="btn btn-secondary btn-sm">私信</button>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="profile-stat-num">238</div><div class="profile-stat-label">关注</div></div>
+        <div class="profile-stat"><div class="profile-stat-num">1.2k</div><div class="profile-stat-label">粉丝</div></div>
+        <div class="profile-stat"><div class="profile-stat-num">486</div><div class="profile-stat-label">获赞</div></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active">动态</button>
+      <button class="tab">作品</button>
+      <button class="tab">收藏</button>
+      <button class="tab">关于</button>
+    </div>
+
+    <div class="feed-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+      <article class="post-card">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#F5E0C8,#D4C0A8);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">🎵</div>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">推荐一首最近循环的治愈系歌曲</h3>
+          <div class="post-card-meta" style="border:none;padding:0">
+            <span class="post-card-stat">❤ 156</span>
+            <span class="post-card-stat">💬 23</span>
+          </div>
+        </div>
+      </article>
+      <article class="post-card">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#D4E8D0,#B0C8B0);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">🏕️</div>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">周末去露营了，看到了超美的星空</h3>
+          <div class="post-card-meta" style="border:none;padding:0">
+            <span class="post-card-stat">❤ 312</span>
+            <span class="post-card-stat">💬 45</span>
+          </div>
+        </div>
+      </article>
+      <article class="post-card">
+        <div class="post-card-image">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#FFE4D6,#D4C4E8);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-size:var(--font-size-lg)">🌸</div>
+        </div>
+        <div class="post-card-body">
+          <h3 class="post-card-title">画了一张樱花树下的人设图 🌸</h3>
+          <div class="post-card-meta" style="border:none;padding:0">
+            <span class="post-card-stat">❤ 89</span>
+            <span class="post-card-stat">💬 12</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DESIGN SYSTEM SUMMARY ===== -->
+<section class="design-section alt">
+  <div class="container" style="text-align:center">
+    <h2 class="section-title" style="text-align:center">📋 设计总结</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-6);max-width:960px;margin:var(--space-8) auto 0">
+      <div style="background:var(--surface-raised);border-radius:var(--radius-lg);padding:var(--space-6);border:1px solid var(--border-light);box-shadow:var(--shadow-sm)">
+        <div style="font-size:2rem;margin-bottom:var(--space-3)">🎨</div>
+        <h4 style="font-family:var(--font-display);font-size:var(--font-size-sm);font-weight:500;margin-bottom:var(--space-2)">治愈配色</h4>
+        <p style="font-size:var(--font-size-xs);color:var(--text-tertiary)">珊瑚主色 + 暖灰中性色 + 琥珀强调色，基于 OKLCH 色彩空间</p>
+      </div>
+      <div style="background:var(--surface-raised);border-radius:var(--radius-lg);padding:var(--space-6);border:1px solid var(--border-light);box-shadow:var(--shadow-sm)">
+        <div style="font-size:2rem;margin-bottom:var(--space-3)">🔤</div>
+        <h4 style="font-family:var(--font-display);font-size:var(--font-size-sm);font-weight:500;margin-bottom:var(--space-2)">日系排版</h4>
+        <p style="font-size:var(--font-size-xs);color:var(--text-tertiary)">Kiwi Maru 展示字体 + Noto Sans SC 正文字体，圆润温暖</p>
+      </div>
+      <div style="background:var(--surface-raised);border-radius:var(--radius-lg);padding:var(--space-6);border:1px solid var(--border-light);box-shadow:var(--shadow-sm)">
+        <div style="font-size:2rem;margin-bottom:var(--space-3)">📐</div>
+        <h4 style="font-family:var(--font-display);font-size:var(--font-size-sm);font-weight:500;margin-bottom:var(--space-2)">4pt 空间系统</h4>
+        <p style="font-size:var(--font-size-xs);color:var(--text-tertiary)">基于 4pt 基准的间距系统，`clamp()` 流式尺寸适配多端</p>
+      </div>
+      <div style="background:var(--surface-raised);border-radius:var(--radius-lg);padding:var(--space-6);border:1px solid var(--border-light);box-shadow:var(--shadow-sm)">
+        <div style="font-size:2rem;margin-bottom:var(--space-3)">♿</div>
+        <h4 style="font-family:var(--font-display);font-size:var(--font-size-sm);font-weight:500;margin-bottom:var(--space-2)">无障碍设计</h4>
+        <p style="font-size:var(--font-size-xs);color:var(--text-tertiary)">WCAG AA 对比度达标，44px 最小触控目标，焦点可见</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">
+      <svg viewBox="0 0 28 28" fill="none" style="width:22px;height:22px;display:inline;vertical-align:middle;margin-right:4px"><path d="M14 2a12 12 0 1 0 0 24 12 12 0 0 0 0-24z" fill="currentColor" opacity="0.15"/><path d="M14 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" fill="currentColor" opacity="0.35"/><circle cx="14" cy="14" r="4" fill="currentColor"/></svg>
+      暖屿 · 二次元社区
+    </div>
+    <p>UI Design System · 温暖治愈系 · 为泛 ACG 爱好者设计</p>
+    <p style="margin-top:var(--space-1)">© 2025 暖屿 · All design tokens and components are open for implementation</p>
+  </div>
+</footer>
+
+</body>
+</html>
